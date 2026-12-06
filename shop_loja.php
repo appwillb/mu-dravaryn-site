@@ -10753,10 +10753,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['buy_item_id'])) {
         </div>
 
         <div class="col-md-3 col-sm-12 text-right" style="margin-bottom:15px;">
-            <button type="button" class="btn btn-nav-register btn-block" style="padding:12px; font-size:14px; font-weight:800;" data-toggle="modal" data-target="#donatePixModal">
-                <i class="fa fa-qrcode"></i> RECARREGAR WCOINS (PIX)
+            <button type="button" class="btn btn-nav-register btn-block" style="padding:10px 12px; font-size:12.5px; font-weight:800; margin-bottom:7px;" data-toggle="modal" data-target="#earnCoinsModal">
+                <i class="fa fa-coins"></i> ⚔️ GANHAR WCOINS GRÁTIS
             </button>
+            <a href="site.php?p=apoiar" class="btn btn-default btn-block" style="background:rgba(244,63,94,0.16); border:1px solid rgba(244,63,94,0.45); color:#fda4af; font-size:12px; font-weight:800; padding:8px 12px;">
+                <i class="fa fa-heart"></i> APOIAR SERVIDOR
+            </a>
         </div>
+    </div>
+    <div style="margin-top:8px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08); font-size:12.5px; color:#52e591; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <span><i class="fa fa-shield"></i> <strong>Servidor 100% Free-to-Play:</strong> todos os itens desta loja são conquistados jogando, sem venda de moedas por dinheiro real.</span>
+        <a href="site.php?p=painel#recompensas" style="color:#ffd700; font-weight:700; text-decoration:underline;">Resgatar WCoins no Painel &rarr;</a>
     </div>
 </div>
 
@@ -10981,54 +10988,55 @@ function filterCategory(cat, btn) {
 
 </script>
 
-<!-- MODAL DOAÇÃO PIX AUTOMÁTICO -->
-<div class="modal fade" id="donatePixModal" tabindex="-1" role="dialog">
+<!-- MODAL COMO GANHAR WCOINS GRÁTIS (100% FREE-TO-PLAY) -->
+<div class="modal fade" id="earnCoinsModal" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-md" role="document">
-        <div class="modal-content" style="background:#0f172a; border:1px solid rgba(212,175,55,0.6); color:#fff; box-shadow:0 0 35px rgba(212,175,55,0.3);">
-            <div class="modal-header" style="border-bottom:1px solid rgba(212,175,55,0.3);">
+        <div class="modal-content" style="background:#0f172a; border:1px solid rgba(82,229,145,0.6); color:#fff; box-shadow:0 0 35px rgba(82,229,145,0.22);">
+            <div class="modal-header" style="border-bottom:1px solid rgba(82,229,145,0.25);">
                 <button type="button" class="close" data-dismiss="modal" style="color:#fff;">&times;</button>
-                <h4 class="modal-title font-cinzel text-gold"><i class="fa fa-qrcode"></i> ADQUIRIR WCOINS VIA PIX</h4>
+                <h4 class="modal-title font-cinzel" style="color:#52e591;"><i class="fa fa-coins text-gold"></i> COMO GANHAR WCOINS & GOBLIN POINTS GRÁTIS</h4>
             </div>
             <div class="modal-body" style="padding:25px;">
-                <p style="color:#94a3b8; font-size:13px; margin-bottom:20px;">
-                    O sistema de recarga via PIX é instantâneo e automatizado. Escolha o pacote desejado, realize a transferência e seus WCoins cairão direto na sua conta.
+                <p style="color:#cbd5e1; font-size:13.5px; margin-bottom:18px; line-height:1.6;">
+                    O <strong>MU Dravaryn</strong> é <strong>100% Free-to-Play</strong>: você não compra WCoins com dinheiro real! Todas as moedas da loja são conquistadas jogando:
                 </p>
 
-                <div class="row" style="margin-bottom:20px;">
+                <div class="row" style="margin-bottom:18px;">
                     <div class="col-xs-6" style="margin-bottom:12px;">
-                        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:6px; padding:12px; text-align:center;">
-                            <div style="font-size:11px; color:#94a3b8;">PACOTE BRONZE</div>
-                            <div style="font-size:18px; font-weight:800; color:#52e591;">1.000 WCoins</div>
-                            <div style="font-size:14px; font-weight:700; color:var(--gold); margin-top:4px;">R$ 10,00</div>
+                        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(82,229,145,0.35); border-radius:8px; padding:14px; text-align:center;">
+                            <div style="font-size:11px; color:#94a3b8; text-transform:uppercase;">Por Reset</div>
+                            <div style="font-size:18px; font-weight:800; color:#52e591; margin-top:4px;">+25 WCoins</div>
+                            <div style="font-size:12px; font-weight:700; color:#38bdf8;">+10 Goblin Points</div>
                         </div>
                     </div>
                     <div class="col-xs-6" style="margin-bottom:12px;">
-                        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(82,229,145,0.3); border-radius:6px; padding:12px; text-align:center;">
-                            <div style="font-size:11px; color:#52e591;">+300 BÔNUS!</div>
-                            <div style="font-size:18px; font-weight:800; color:#52e591;">2.800 WCoins</div>
-                            <div style="font-size:14px; font-weight:700; color:var(--gold); margin-top:4px;">R$ 25,00</div>
+                        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(212,175,55,0.45); border-radius:8px; padding:14px; text-align:center;">
+                            <div style="font-size:11px; color:#94a3b8; text-transform:uppercase;">Master Reset</div>
+                            <div style="font-size:18px; font-weight:800; color:#ffd700; margin-top:4px;">+500 WCoins</div>
+                            <div style="font-size:12px; font-weight:700; color:#38bdf8;">+150 Goblin Points</div>
                         </div>
                     </div>
                     <div class="col-xs-6">
-                        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(212,175,55,0.5); border-radius:6px; padding:12px; text-align:center;">
-                            <div style="font-size:11px; color:#ffd700;">+1.000 BÔNUS!</div>
-                            <div style="font-size:18px; font-weight:800; color:#52e591;">6.000 WCoins</div>
-                            <div style="font-size:14px; font-weight:700; color:var(--gold); margin-top:4px;">R$ 50,00</div>
+                        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(56,189,248,0.4); border-radius:8px; padding:14px; text-align:center;">
+                            <div style="font-size:11px; color:#94a3b8; text-transform:uppercase;">Check-in Diário</div>
+                            <div style="font-size:18px; font-weight:800; color:#38bdf8; margin-top:4px;">+30 a +60 WC</div>
+                            <div style="font-size:12px; font-weight:700; color:#52e591;">+15 GP todo dia</div>
                         </div>
                     </div>
                     <div class="col-xs-6">
-                        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(56,189,248,0.5); border-radius:6px; padding:12px; text-align:center;">
-                            <div style="font-size:11px; color:#38bdf8;">+3.000 BÔNUS!</div>
-                            <div style="font-size:18px; font-weight:800; color:#52e591;">13.000 WCoins</div>
-                            <div style="font-size:14px; font-weight:700; color:var(--gold); margin-top:4px;">R$ 100,00</div>
+                        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(244,63,94,0.4); border-radius:8px; padding:14px; text-align:center;">
+                            <div style="font-size:11px; color:#94a3b8; text-transform:uppercase;">Marcos da Conta</div>
+                            <div style="font-size:18px; font-weight:800; color:#fb7185; margin-top:4px;">+10.650 WCoins</div>
+                            <div style="font-size:12px; font-weight:700; color:#ffd700;">Nível & Resets</div>
                         </div>
                     </div>
                 </div>
 
-                <div style="background:rgba(0,0,0,0.5); border:1px dashed rgba(212,175,55,0.5); border-radius:6px; padding:15px; text-align:center;">
-                    <div style="font-size:12px; color:#94a3b8; margin-bottom:5px;">CHAVE PIX OFICIAL (E-MAIL):</div>
-                    <code style="font-size:15px; color:#ffd700; background:rgba(0,0,0,0.4); padding:4px 8px; border-radius:4px; display:inline-block;">pix@mudravaryn.com.br</code>
-                    <p style="font-size:11px; color:#64748b; margin-top:8px;">Envie o comprovante informando seu Login pelo WhatsApp ou Discord da administração para liberação imediata!</p>
+                <a href="site.php?p=painel#recompensas" class="btn btn-cta-gold btn-block" style="padding:12px; font-size:13.5px; font-weight:800; border:none; margin-bottom:10px;">
+                    <i class="fa fa-gift"></i> IR PARA CENTRAL DE RECOMPENSAS NO PAINEL
+                </a>
+                <div style="text-align:center; font-size:12px; color:#94a3b8;">
+                    Quer contribuir voluntariamente para manter a VPS? <a href="site.php?p=apoiar" style="color:#fda4af; font-weight:700; text-decoration:underline;">Acesse a página Apoiar o Servidor</a>
                 </div>
             </div>
             <div class="modal-footer" style="border-top:1px solid rgba(255,255,255,0.1);">

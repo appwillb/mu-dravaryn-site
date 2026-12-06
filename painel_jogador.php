@@ -10,6 +10,9 @@ if (!defined('DRAVARYN_PORTAL')) {
     exit();
 }
 
+require_once("inclu/dravaryn_f2p.php");
+dravaryn_f2p_init_schema();
+
 $feedback_msg = '';
 $feedback_type = 'info';
 
@@ -88,14 +91,94 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['panel_action'])) {
     $action    = trim($_POST['panel_action']);
     $char_name = isset($_POST['char_name']) ? trim(addslashes($_POST['char_name'])) : '';
 
-    // Verify character ownership
-    $char_query = @mssql_query("SELECT c.\"Id\", c.\"Name\", c.\"Experience\", c.\"LevelUpPoints\", c.\"PlayerKillCount\", c.\"State\", c.\"Resets\", c.\"MasterResets\", COALESCE(sa_lvl.\"Value\"::integer, 1) as clevel 
-        FROM data.\"Character\" c 
-        LEFT JOIN data.\"StatAttribute\" sa_lvl ON c.\"Id\" = sa_lvl.\"CharacterId\" AND sa_lvl.\"DefinitionId\" = '560931ad-0901-4342-b7f4-fd2e2fcc0563'
-        WHERE c.\"AccountId\" = '$acc_id' AND c.\"Name\" = '$char_name'");
-    $char_row = ($char_query) ? @mssql_fetch_assoc($char_query) : null;
+    // Verify character ownership when needed
+    $char_row = null;
+    if (!empty($char_name)) {
+        $char_query = @mssql_query("SELECT c.\"Id\", c.\"Name\", c.\"Experience\", c.\"LevelUpPoints\", c.\"PlayerKillCount\", c.\"State\", c.\"Resets\", c.\"MasterResets\", COALESCE(sa_lvl.\"Value\"::integer, 1) as clevel 
+            FROM data.\"Character\" c 
+            LEFT JOIN data.\"StatAttribute\" sa_lvl ON c.\"Id\" = sa_lvl.\"CharacterId\" AND sa_lvl.\"DefinitionId\" = '560931ad-0901-4342-b7f4-fd2e2fcc0563'
+            WHERE c.\"AccountId\" = '$acc_id' AND c.\"Name\" = '$char_name'");
+        $char_row = ($char_query) ? @mssql_fetch_assoc($char_query) : null;
+    }
 
-    if ($action === 'change_pwd') {
+    if ($action === 'daily_checkin') {
+        $safe_acc_id = dravaryn_sql_esc($acc_id);
+        $elig_q = @mssql_query("SELECT COUNT(*) as total FROM data.\"Character\" c LEFT JOIN data.\"StatAttribute\" sa_lvl ON c.\"Id\" = sa_lvl.\"CharacterId\" AND sa_lvl.\"DefinitionId\" = '560931ad-0901-4342-b7f4-fd2e2fcc0563' LEFT JOIN data.\"StatAttribute\" sa_rst ON c.\"Id\" = sa_rst.\"CharacterId\" AND sa_rst.\"DefinitionId\" = '89a891a7-f9f9-4ab5-af36-12056e53a5f7' WHERE c.\"AccountId\" = '$safe_acc_id' AND (COALESCE(sa_lvl.\"Value\"::integer, 1) >= 50 OR COALESCE(sa_rst.\"Value\"::integer, c.\"Resets\", 0) >= 1)");
+        $elig_r = ($elig_q) ? @mssql_fetch_assoc($elig_q) : null;
+        $has_eligible_char = ($elig_r && (int)$elig_r['total'] > 0);
+
+        if (!$has_eligible_char) {
+            $feedback_msg = "Proteção Anti-Fake: para resgatar o Check-in Diário, tenha ao menos 1 personagem no <strong>Nível 50+</strong> ou com <strong>1+ Reset</strong>!";
+            $feedback_type = "warning";
+        } else {
+            $today_str = date('Y-m-d');
+            $yesterday_str = date('Y-m-d', strtotime('-1 day'));
+            $dr_q = @mssql_query("SELECT last_claim_date, streak, total_claims FROM public.dravaryn_daily_rewards WHERE account_id = '$safe_acc_id'");
+            $dr_row = ($dr_q) ? @mssql_fetch_assoc($dr_q) : null;
+
+            if ($dr_row && substr((string)$dr_row['last_claim_date'], 0, 10) === $today_str) {
+                $feedback_msg = "Você já resgatou o seu <strong>Check-in Diário</strong> hoje! Volte amanhã para continuar aumentando sua ofensiva.";
+                $feedback_type = "warning";
+            } else {
+                $old_streak = $dr_row ? (int)$dr_row['streak'] : 0;
+                $old_total  = $dr_row ? (int)$dr_row['total_claims'] : 0;
+                $last_date  = $dr_row ? substr((string)$dr_row['last_claim_date'], 0, 10) : '';
+                $new_streak = ($last_date === $yesterday_str) ? ($old_streak + 1) : 1;
+                $new_total  = $old_total + 1;
+
+                $reward_wc = 30 + min(30, ($new_streak - 1) * 5);
+                $reward_gp = 15;
+
+                @mssql_query("INSERT INTO public.dravaryn_daily_rewards (account_id, last_claim_date, streak, total_claims) VALUES ('$safe_acc_id', '$today_str', $new_streak, $new_total) ON CONFLICT (account_id) DO UPDATE SET last_claim_date = EXCLUDED.last_claim_date, streak = EXCLUDED.streak, total_claims = EXCLUDED.total_claims");
+                @mssql_query("UPDATE data.\"Account\" SET \"WCoinC\" = COALESCE(\"WCoinC\", 0) + $reward_wc, \"GoblinPoints\" = COALESCE(\"GoblinPoints\", 0) + $reward_gp WHERE \"Id\" = '$safe_acc_id'");
+                $wcoinc += $reward_wc;
+                $gp += $reward_gp;
+
+                $feedback_msg = "Check-in Diário (Ofensiva Dia <strong>#$new_streak</strong>) resgatado! Você ganhou <strong>+$reward_wc WCoins</strong> e <strong>+$reward_gp Goblin Points</strong>!";
+                $feedback_type = "success";
+            }
+        }
+    } elseif ($action === 'claim_milestone') {
+        $m_key = isset($_POST['milestone_key']) ? trim($_POST['milestone_key']) : '';
+        $milestones_map = dravaryn_get_milestones();
+        if (!isset($milestones_map[$m_key])) {
+            $feedback_msg = "Marco de conquista inválido.";
+            $feedback_type = "danger";
+        } else {
+            $m_info = $milestones_map[$m_key];
+            $safe_acc_id = dravaryn_sql_esc($acc_id);
+            $safe_mkey   = dravaryn_sql_esc($m_key);
+
+            $chk_q = @mssql_query("SELECT milestone_key FROM public.dravaryn_milestone_claims WHERE account_id = '$safe_acc_id' AND milestone_key = '$safe_mkey'");
+            $chk_r = ($chk_q) ? @mssql_fetch_assoc($chk_q) : null;
+
+            if ($chk_r) {
+                $feedback_msg = "Este marco já foi resgatado nesta conta!";
+                $feedback_type = "warning";
+            } else {
+                $prog_q = @mssql_query("SELECT COALESCE(MAX(COALESCE(sa_lvl.\"Value\"::integer, 1)), 0) as max_lvl, COALESCE(SUM(COALESCE(sa_rst.\"Value\"::integer, c.\"Resets\", 0) + COALESCE(c.\"MasterResets\", 0) * 100), 0) as total_rst FROM data.\"Character\" c LEFT JOIN data.\"StatAttribute\" sa_lvl ON c.\"Id\" = sa_lvl.\"CharacterId\" AND sa_lvl.\"DefinitionId\" = '560931ad-0901-4342-b7f4-fd2e2fcc0563' LEFT JOIN data.\"StatAttribute\" sa_rst ON c.\"Id\" = sa_rst.\"CharacterId\" AND sa_rst.\"DefinitionId\" = '89a891a7-f9f9-4ab5-af36-12056e53a5f7' WHERE c.\"AccountId\" = '$safe_acc_id'");
+                $prog_r = ($prog_q) ? @mssql_fetch_assoc($prog_q) : null;
+                $max_lvl_acc   = $prog_r ? (int)$prog_r['max_lvl'] : 0;
+                $total_rst_acc = $prog_r ? (int)$prog_r['total_rst'] : 0;
+
+                $cur_prog = ($m_info['type'] === 'level') ? $max_lvl_acc : $total_rst_acc;
+                if ($cur_prog < (int)$m_info['req']) {
+                    $feedback_msg = "Progresso insuficiente para <strong>{$m_info['title']}</strong> ($cur_prog / {$m_info['req']}). Continue jogando!";
+                    $feedback_type = "warning";
+                } else {
+                    $rw_wc = (int)$m_info['reward_wc'];
+                    $rw_gp = (int)$m_info['reward_gp'];
+                    @mssql_query("INSERT INTO public.dravaryn_milestone_claims (account_id, milestone_key) VALUES ('$safe_acc_id', '$safe_mkey') ON CONFLICT DO NOTHING");
+                    @mssql_query("UPDATE data.\"Account\" SET \"WCoinC\" = COALESCE(\"WCoinC\", 0) + $rw_wc, \"GoblinPoints\" = COALESCE(\"GoblinPoints\", 0) + $rw_gp WHERE \"Id\" = '$safe_acc_id'");
+                    $wcoinc += $rw_wc;
+                    $gp += $rw_gp;
+
+                    $feedback_msg = "Conquista desbloqueada: <strong>{$m_info['title']}</strong>! Você recebeu <strong>+$rw_wc WCoins</strong> e <strong>+$rw_gp Goblin Points</strong>!";
+                    $feedback_type = "success";
+                }
+            }
+        }
+    } elseif ($action === 'change_pwd') {
         $old_pwd = isset($_POST['old_pwd']) ? trim($_POST['old_pwd']) : '';
         $new_pwd = isset($_POST['new_pwd']) ? trim($_POST['new_pwd']) : '';
         $cfm_pwd = isset($_POST['cfm_pwd']) ? trim($_POST['cfm_pwd']) : '';
@@ -152,7 +235,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['panel_action'])) {
                 @mssql_query("UPDATE data.\"StatAttribute\" SET \"Value\" = \"Value\" + 1 WHERE \"DefinitionId\" = '89a891a7-f9f9-4ab5-af36-12056e53a5f7' AND \"CharacterId\" = '$char_id'");
                 @mssql_query("UPDATE data.\"StatAttribute\" SET \"Value\" = 1 WHERE \"DefinitionId\" = '560931ad-0901-4342-b7f4-fd2e2fcc0563' AND \"CharacterId\" = '$char_id'");
 
-                $feedback_msg = "Parabéns! O personagem <strong>$char_name</strong> foi resetado com sucesso! Ganhou <strong>+$pts_reward pontos</strong>!";
+                // Free-to-Play Reward per Reset: +25 WCoins & +10 Goblin Points
+                @mssql_query("UPDATE data.\"Account\" SET \"WCoinC\" = COALESCE(\"WCoinC\", 0) + 25, \"GoblinPoints\" = COALESCE(\"GoblinPoints\", 0) + 10 WHERE \"Id\" = '$acc_id'");
+                $wcoinc += 25;
+                $gp += 10;
+
+                $feedback_msg = "Parabéns! O personagem <strong>$char_name</strong> foi resetado com sucesso! Ganhou <strong>+$pts_reward pontos</strong>, <strong>+25 WCoins</strong> e <strong>+10 Goblin Points</strong>!";
                 $feedback_type = "success";
             }
         } elseif ($action === 'master_reset') {
@@ -170,11 +258,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['panel_action'])) {
                         \"CurrentMapId\" = '00000300-0000-0000-0000-000000000000' 
                     WHERE \"Id\" = '$char_id'");
 
-                // Reward 500 WCoins
-                @mssql_query("UPDATE data.\"Account\" SET \"WCoinC\" = COALESCE(\"WCoinC\", 0) + 500 WHERE \"Id\" = '$acc_id'");
+                // Reward 500 WCoins + 150 Goblin Points
+                @mssql_query("UPDATE data.\"Account\" SET \"WCoinC\" = COALESCE(\"WCoinC\", 0) + 500, \"GoblinPoints\" = COALESCE(\"GoblinPoints\", 0) + 150 WHERE \"Id\" = '$acc_id'");
                 $wcoinc += 500;
+                $gp += 150;
 
-                $feedback_msg = "Épico! Master Reset executado com sucesso no personagem <strong>$char_name</strong>! Você recebeu <strong>+500 WCoins</strong>!";
+                $feedback_msg = "Épico! Master Reset executado com sucesso no personagem <strong>$char_name</strong>! Você recebeu <strong>+500 WCoins</strong> e <strong>+150 Goblin Points</strong>!";
                 $feedback_type = "success";
             }
         } elseif ($action === 'clear_pk') {
@@ -250,11 +339,50 @@ $sql_chars = @mssql_query("SELECT c.\"Id\", c.\"Name\", c.\"Experience\", c.\"Le
     ORDER BY resets DESC, clevel DESC, c.\"Experience\" DESC");
 
 $characters = [];
+$max_char_level_acc = 0;
+$total_resets_acc = 0;
+$has_checkin_eligible = false;
 if ($sql_chars) {
     while ($cr = @mssql_fetch_assoc($sql_chars)) {
         $characters[] = $cr;
+        $tmp_lvl = isset($cr['clevel']) && (int)$cr['clevel'] > 0 ? (int)$cr['clevel'] : (int)(1 + min(399, floor(pow((float)$cr['Experience'] / 250000.0, 0.4))));
+        $tmp_rst = (int)$cr['resets'];
+        $tmp_mrst = (int)$cr['mresets'];
+        if ($tmp_lvl > $max_char_level_acc) {
+            $max_char_level_acc = $tmp_lvl;
+        }
+        $total_resets_acc += $tmp_rst + ($tmp_mrst * 100);
+        if ($tmp_lvl >= 50 || $tmp_rst >= 1) {
+            $has_checkin_eligible = true;
+        }
     }
 }
+
+// Fetch Daily Check-in & Milestone state for this account
+$safe_acc_id_view = dravaryn_sql_esc($acc_id);
+$daily_q = @mssql_query("SELECT last_claim_date, streak, total_claims FROM public.dravaryn_daily_rewards WHERE account_id = '$safe_acc_id_view'");
+$daily_row = ($daily_q) ? @mssql_fetch_assoc($daily_q) : null;
+$today_str = date('Y-m-d');
+$yesterday_str = date('Y-m-d', strtotime('-1 day'));
+$daily_claimed_today = ($daily_row && substr((string)$daily_row['last_claim_date'], 0, 10) === $today_str);
+$current_streak = 0;
+if ($daily_row) {
+    $ld = substr((string)$daily_row['last_claim_date'], 0, 10);
+    if ($ld === $today_str || $ld === $yesterday_str) {
+        $current_streak = (int)$daily_row['streak'];
+    }
+}
+$next_streak = $daily_claimed_today ? max(1, $current_streak) : ($current_streak + 1);
+$next_daily_wc = 30 + min(30, ($next_streak - 1) * 5);
+
+$claimed_milestones = [];
+$mc_q = @mssql_query("SELECT milestone_key FROM public.dravaryn_milestone_claims WHERE account_id = '$safe_acc_id_view'");
+if ($mc_q) {
+    while ($mcr = @mssql_fetch_assoc($mc_q)) {
+        $claimed_milestones[$mcr['milestone_key']] = true;
+    }
+}
+$f2p_milestones = dravaryn_get_milestones();
 ?>
 
 <!-- REGISTRATION SUCCESS ALERT -->
@@ -315,6 +443,120 @@ if ($sql_chars) {
                 <i class="fa fa-key"></i> ALTERAR SENHA
             </button>
         </div>
+    </div>
+</div>
+
+<!-- CENTRAL FREE-TO-PLAY: GANHE WCOINS & GOBLIN POINTS JOGANDO -->
+<div id="recompensas" class="subpage-glass-box" style="margin-bottom: 28px; border: 1px solid rgba(82,229,145,0.4); background: linear-gradient(135deg, rgba(12,21,38,0.92) 0%, rgba(13,31,34,0.9) 100%);">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:14px; margin-bottom:18px;">
+        <div>
+            <h3 class="font-cinzel" style="margin:0; font-size:20px; font-weight:800; color:#52e591;">
+                <i class="fa fa-coins text-gold"></i> CENTRAL FREE-TO-PLAY — GANHE WCOINS & GOBLIN POINTS JOGANDO
+            </h3>
+            <p style="margin:4px 0 0; color:#94a3b8; font-size:13px;">
+                Aqui você não gasta dinheiro real: conquiste moedas diretamente com sua dedicação no jogo!
+            </p>
+        </div>
+        <a href="site.php?p=apoiar" class="btn btn-xs" style="background:rgba(244,63,94,0.16); border:1px solid rgba(244,63,94,0.45); color:#fda4af; font-weight:700; padding:6px 12px; border-radius:20px;">
+            <i class="fa fa-heart"></i> Quer apoiar a VPS voluntariamente?
+        </a>
+    </div>
+
+    <!-- FONTES CONTÍNUAS + CHECK-IN DIÁRIO -->
+    <div class="row" style="margin-bottom:20px;">
+        <div class="col-md-3 col-sm-6" style="margin-bottom:12px;">
+            <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(82,229,145,0.3); border-radius:8px; padding:14px; height:100%;">
+                <div style="font-size:11px; color:#52e591; font-weight:800; text-transform:uppercase;">Por Reset</div>
+                <div style="font-size:18px; font-weight:800; color:#fff; margin:4px 0;">+25 WC <small style="color:#38bdf8;">+10 GP</small></div>
+                <div style="font-size:11.5px; color:#94a3b8;">Creditado automaticamente ao clicar em RESETAR abaixo.</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6" style="margin-bottom:12px;">
+            <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(212,175,55,0.35); border-radius:8px; padding:14px; height:100%;">
+                <div style="font-size:11px; color:#ffd700; font-weight:800; text-transform:uppercase;">Master Reset</div>
+                <div style="font-size:18px; font-weight:800; color:#fff; margin:4px 0;">+500 WC <small style="color:#38bdf8;">+150 GP</small></div>
+                <div style="font-size:11.5px; color:#94a3b8;">Bônus épico a cada 100 Resets no Nível 400.</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6" style="margin-bottom:12px;">
+            <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(56,189,248,0.35); border-radius:8px; padding:14px; height:100%;">
+                <div style="font-size:11px; color:#38bdf8; font-weight:800; text-transform:uppercase;">Eventos & Chefes</div>
+                <div style="font-size:18px; font-weight:800; color:#fff; margin:4px 0;">Drop & Caça</div>
+                <div style="font-size:11.5px; color:#94a3b8;">Blood Castle, Devil Square, Chaos Castle, Kundun e Invasões.</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6" style="margin-bottom:12px;">
+            <div style="background:rgba(16,32,48,0.78); border:1px solid rgba(82,229,145,0.55); border-radius:8px; padding:14px; height:100%;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:11px; color:#52e591; font-weight:800; text-transform:uppercase;">Check-in Diário</span>
+                    <span style="font-size:10.5px; color:#ffd700; font-weight:700;">Ofensiva: <?=$current_streak;?>d</span>
+                </div>
+                <div style="font-size:16px; font-weight:800; color:#fff; margin:4px 0 8px;">+<?=$next_daily_wc;?> WC <small style="color:#38bdf8;">+15 GP</small></div>
+                <?php if ($daily_claimed_today): ?>
+                    <button type="button" disabled class="btn btn-xs btn-block" style="background:rgba(82,229,145,0.16); color:#52e591; border:1px solid rgba(82,229,145,0.4); font-weight:800; padding:6px;">
+                        ✓ RESGATADO HOJE
+                    </button>
+                <?php elseif (!$has_checkin_eligible): ?>
+                    <button type="button" disabled class="btn btn-xs btn-block" title="Requer 1 char Nível 50+ ou 1+ Reset" style="background:rgba(100,116,139,0.2); color:#94a3b8; border:1px solid rgba(148,163,184,0.3); font-weight:700; padding:6px;">
+                        REQUER LV 50+ NO JOGO
+                    </button>
+                <?php else: ?>
+                    <form method="post" style="margin:0;">
+                        <input type="hidden" name="panel_action" value="daily_checkin">
+                        <button type="submit" class="btn btn-success btn-xs btn-block" style="font-weight:800; padding:6px;">
+                            <i class="fa fa-gift"></i> RESGATAR HOJE
+                        </button>
+                    </form>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
+    <!-- GRADE DE MARCOS / CONQUISTAS DA CONTA -->
+    <div style="font-size:13px; font-weight:800; color:#ffd700; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:12px;">
+        <i class="fa fa-trophy"></i> MARCOS DA CONTA (ATÉ +10.650 WCOINS GRÁTIS • SEU MÁX: LV <?=$max_char_level_acc;?> | <?=$total_resets_acc;?> RESETS TOTAIS)
+    </div>
+    <div class="row">
+        <?php foreach ($f2p_milestones as $m_key => $m_item):
+            $is_claimed = isset($claimed_milestones[$m_key]);
+            $cur_val = ($m_item['type'] === 'level') ? $max_char_level_acc : $total_resets_acc;
+            $req_val = (int)$m_item['req'];
+            $pct_val = min(100, (int)round(($cur_val / max(1, $req_val)) * 100));
+            $can_claim = (!$is_claimed && $cur_val >= $req_val);
+        ?>
+        <div class="col-md-4 col-sm-6" style="margin-bottom:12px;">
+            <div style="background:rgba(0,0,0,0.34); border:1px solid <?=$is_claimed ? 'rgba(82,229,145,0.45)' : ($can_claim ? 'rgba(212,175,55,0.75)' : 'rgba(255,255,255,0.1)');?>; border-radius:8px; padding:12px; height:100%; display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                        <strong style="color:#fff; font-size:13px;"><i class="fa <?=$m_item['icon'];?> text-gold"></i> <?=$m_item['title'];?></strong>
+                        <span style="font-size:11px; font-weight:800; color:#52e591;">+<?=number_format($m_item['reward_wc'], 0, ',', '.');?> WC</span>
+                    </div>
+                    <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;"><?=$m_item['desc'];?> (+<?=$m_item['reward_gp'];?> GP)</div>
+                    <div style="background:rgba(15,23,42,0.9); border-radius:999px; height:8px; overflow:hidden; margin-bottom:6px;">
+                        <div style="width:<?=$pct_val;?>%; height:100%; background:<?=$is_claimed || $can_claim ? '#52e591' : '#d4af37';?>;"></div>
+                    </div>
+                    <div style="font-size:11px; color:#cbd5e1; margin-bottom:8px;">Progresso: <?=min($cur_val, $req_val);?> / <?=$req_val;?></div>
+                </div>
+                <div>
+                    <?php if ($is_claimed): ?>
+                        <span class="btn btn-xs btn-block" style="background:rgba(82,229,145,0.14); color:#52e591; border:1px solid rgba(82,229,145,0.35); font-weight:800; cursor:default;">✓ RESGATADO</span>
+                    <?php elseif ($can_claim): ?>
+                        <form method="post" style="margin:0;">
+                            <input type="hidden" name="panel_action" value="claim_milestone">
+                            <input type="hidden" name="milestone_key" value="<?=$m_key;?>">
+                            <button type="submit" class="btn btn-cta-gold btn-xs btn-block" style="border:none; font-weight:800; padding:6px;">
+                                <i class="fa fa-check"></i> RESGATAR PRÊMIO
+                            </button>
+                        </form>
+                    <?php else: ?>
+                        <button type="button" disabled class="btn btn-xs btn-block" style="background:rgba(255,255,255,0.05); color:#64748b; border:1px solid rgba(255,255,255,0.08); font-weight:700;">
+                            EM PROGRESSO (<?=$pct_val;?>%)
+                        </button>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+        <?php endforeach; ?>
     </div>
 </div>
 
@@ -412,8 +654,8 @@ if ($sql_chars) {
                 <form method="post" style="flex:1; min-width:120px;">
                     <input type="hidden" name="panel_action" value="reset_char">
                     <input type="hidden" name="char_name" value="<?=$cname;?>">
-                    <button type="submit" class="btn btn-success btn-block btn-sm" style="font-weight:700;" onclick="return confirm('Confirmar reset do personagem <?=$cname;?>?');">
-                        <i class="fa fa-refresh"></i> RESETAR
+                    <button type="submit" class="btn btn-success btn-block btn-sm" style="font-weight:700;" onclick="return confirm('Confirmar reset do personagem <?=$cname;?>? Ganhe +25 WCoins e +10 GP!');">
+                        <i class="fa fa-refresh"></i> RESETAR (+25 WC)
                     </button>
                 </form>
 

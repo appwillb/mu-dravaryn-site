@@ -9,6 +9,9 @@ if (!defined('DRAVARYN_PORTAL')) {
     exit();
 }
 
+require_once("inclu/dravaryn_f2p.php");
+dravaryn_f2p_init_schema();
+
 // Master Admin Password (change anytime)
 $ADMIN_MASTER_PASS = 'dravaryn2026!';
 
@@ -97,7 +100,7 @@ endif;
 
 // --- ACTIVE TAB ROUTER ---
 $active_tab = isset($_GET['tab']) ? strtolower(trim($_GET['tab'])) : 'contas';
-$allowed_tabs = ['contas', 'spots', 'taxas', 'seguranca'];
+$allowed_tabs = ['contas', 'spots', 'taxas', 'doacoes', 'seguranca'];
 if (!in_array($active_tab, $allowed_tabs)) {
     $active_tab = 'contas';
 }
@@ -107,6 +110,57 @@ $admin_feedback = '';
 $admin_feedback_type = 'info';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // 0. Donation Goal & Supporters Management
+    if (isset($_POST['admin_action'])) {
+        $adm_act = trim($_POST['admin_action']);
+        if ($adm_act === 'save_donation_settings') {
+            $m_raised = str_replace(',', '.', trim(isset($_POST['monthly_raised']) ? $_POST['monthly_raised'] : '90'));
+            $m_base   = str_replace(',', '.', trim(isset($_POST['monthly_base_cost']) ? $_POST['monthly_base_cost'] : '150'));
+            $m_pix    = trim(isset($_POST['pix_key']) ? $_POST['pix_key'] : 'pix@mudravaryn.com');
+            $m_holder = trim(isset($_POST['pix_holder']) ? $_POST['pix_holder'] : 'MU Dravaryn Oficial');
+            $m_disc   = trim(isset($_POST['discord_url']) ? $_POST['discord_url'] : 'https://discord.gg/dravaryn');
+
+            dravaryn_set_setting('monthly_raised', number_format(max(0, (float)$m_raised), 2, '.', ''));
+            dravaryn_set_setting('monthly_base_cost', number_format(max(50, (float)$m_base), 2, '.', ''));
+            dravaryn_set_setting('pix_key', $m_pix);
+            dravaryn_set_setting('pix_holder', $m_holder);
+            dravaryn_set_setting('discord_url', $m_disc);
+
+            $admin_feedback = "Configurações de Meta Mensal & PIX atualizadas com sucesso! (A barra continua escalonando automaticamente para nunca exibir 100%).";
+            $admin_feedback_type = 'success';
+        } elseif ($adm_act === 'add_supporter') {
+            $s_name = trim(isset($_POST['sup_name']) ? $_POST['sup_name'] : '');
+            $s_tier = trim(isset($_POST['sup_tier']) ? $_POST['sup_tier'] : 'Apoiador Oficial');
+            $s_msg  = trim(isset($_POST['sup_msg']) ? $_POST['sup_msg'] : '');
+            $s_add_val = (float)str_replace(',', '.', trim(isset($_POST['sup_add_raised']) ? $_POST['sup_add_raised'] : '0'));
+
+            if (!empty($s_name)) {
+                $es_name = dravaryn_sql_esc(substr($s_name, 0, 64));
+                $es_tier = dravaryn_sql_esc(substr($s_tier ?: 'Apoiador Oficial', 0, 64));
+                $es_msg  = dravaryn_sql_esc(substr($s_msg, 0, 180));
+                @mssql_query("INSERT INTO public.dravaryn_supporters (player_name, tier_badge, message) VALUES ('$es_name', '$es_tier', '$es_msg')");
+
+                if ($s_add_val > 0) {
+                    $cur_settings = dravaryn_get_settings();
+                    $new_raised = (float)$cur_settings['monthly_raised'] + $s_add_val;
+                    dravaryn_set_setting('monthly_raised', number_format($new_raised, 2, '.', ''));
+                }
+                $admin_feedback = "Apoiador <strong>" . htmlspecialchars($s_name, ENT_QUOTES, 'UTF-8') . "</strong> adicionado ao Hall da Comunidade!";
+                $admin_feedback_type = 'success';
+            } else {
+                $admin_feedback = "Informe o nome/nick do apoiador.";
+                $admin_feedback_type = 'warning';
+            }
+        } elseif ($adm_act === 'del_supporter') {
+            $sup_id = (int)(isset($_POST['sup_id']) ? $_POST['sup_id'] : 0);
+            if ($sup_id > 0) {
+                @mssql_query("DELETE FROM public.dravaryn_supporters WHERE id = $sup_id");
+                $admin_feedback = "Registro de apoiador removido.";
+                $admin_feedback_type = 'success';
+            }
+        }
+    }
+
     // 1. Give WCoins / Goblin Points
     if (isset($_POST['action_give_coins'])) {
         $target_acc_id = trim($_POST['target_acc_id']);
@@ -472,6 +526,9 @@ $server_config = ($q_gcfg) ? @mssql_fetch_assoc($q_gcfg) : [
     </a>
     <a href="site.php?p=admin&tab=taxas" class="btn <?=$active_tab=='taxas'?'btn-cta-gold':'btn-nav-login';?>" style="padding: 10px 20px; font-size: 13px; font-weight: 700;">
       <i class="fa fa-sliders"></i> TAXAS DO SERVIDOR & EXP
+    </a>
+    <a href="site.php?p=admin&tab=doacoes" class="btn <?=$active_tab=='doacoes'?'btn-cta-gold':'btn-nav-login';?>" style="padding: 10px 20px; font-size: 13px; font-weight: 700;">
+      <i class="fa fa-heart" style="color:<?=$active_tab=='doacoes'?'#0f172a':'#fb7185';?>;"></i> META & APOIADORES
     </a>
     <a href="site.php?p=admin&tab=seguranca" class="btn <?=$active_tab=='seguranca'?'btn-cta-gold':'btn-nav-login';?>" style="padding: 10px 20px; font-size: 13px; font-weight: 700;">
       <i class="fa fa-shield"></i> SEGURANÇA & PORTAS
@@ -1040,7 +1097,118 @@ $server_config = ($q_gcfg) ? @mssql_fetch_assoc($q_gcfg) : [
     </div>
 
   <!-- ========================================== -->
-  <!-- TAB 4: SEGURANÇA & PORTAS                  -->
+  <!-- TAB 4: META DE DOAÇÕES & APOIADORES        -->
+  <!-- ========================================== -->
+  <?php elseif ($active_tab === 'doacoes'):
+    $adm_f2p_settings = dravaryn_get_settings();
+    $adm_supporters   = dravaryn_get_supporters(50);
+  ?>
+
+    <div style="margin-bottom: 20px;">
+      <?php dravaryn_render_goal_widget(false); ?>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 col-sm-12" style="margin-bottom:25px;">
+        <div style="background: rgba(14,24,42,0.9); border: 1px solid var(--border-gold); border-radius: 10px; padding: 25px;">
+          <h4 style="font-family: var(--font-heading); color: #fff; margin: 0 0 15px; font-size: 17px;">
+            <i class="fa fa-sliders text-gold"></i> CONFIGURAR META CONTÍNUA & PIX
+          </h4>
+          <p style="color:#94a3b8; font-size:12.5px; margin-bottom:15px;">
+            Quando o valor arrecadado ultrapassar 85% da meta atual, a barra avança automaticamente para a próxima etapa de infraestrutura (nunca exibe 100% / concluída).
+          </p>
+          <form action="site.php?p=admin&tab=doacoes" method="post">
+            <input type="hidden" name="admin_action" value="save_donation_settings">
+            <div class="row">
+              <div class="col-xs-6 form-group">
+                <label style="color:#cbd5e1; font-size:12px;">Arrecadado este Mês (R$):</label>
+                <input type="text" name="monthly_raised" class="form-control luxury-input" value="<?=htmlspecialchars($adm_f2p_settings['monthly_raised'], ENT_QUOTES, 'UTF-8');?>" required>
+              </div>
+              <div class="col-xs-6 form-group">
+                <label style="color:#cbd5e1; font-size:12px;">Custo Base da Etapa 1 (R$):</label>
+                <input type="text" name="monthly_base_cost" class="form-control luxury-input" value="<?=htmlspecialchars($adm_f2p_settings['monthly_base_cost'], ENT_QUOTES, 'UTF-8');?>" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label style="color:#cbd5e1; font-size:12px;">Chave PIX Oficial:</label>
+              <input type="text" name="pix_key" class="form-control luxury-input" value="<?=htmlspecialchars($adm_f2p_settings['pix_key'], ENT_QUOTES, 'UTF-8');?>" required>
+            </div>
+            <div class="form-group">
+              <label style="color:#cbd5e1; font-size:12px;">Nome do Recebedor PIX:</label>
+              <input type="text" name="pix_holder" class="form-control luxury-input" value="<?=htmlspecialchars($adm_f2p_settings['pix_holder'], ENT_QUOTES, 'UTF-8');?>" required>
+            </div>
+            <div class="form-group">
+              <label style="color:#cbd5e1; font-size:12px;">Link do Discord Oficial:</label>
+              <input type="text" name="discord_url" class="form-control luxury-input" value="<?=htmlspecialchars($adm_f2p_settings['discord_url'], ENT_QUOTES, 'UTF-8');?>">
+            </div>
+            <button type="submit" class="btn btn-cta-gold btn-block" style="border:none; padding:11px; font-weight:800;">
+              <i class="fa fa-save"></i> SALVAR CONFIGURAÇÕES DA META
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-sm-12" style="margin-bottom:25px;">
+        <div style="background: rgba(14,24,42,0.9); border: 1px solid rgba(82,229,145,0.4); border-radius: 10px; padding: 25px;">
+          <h4 style="font-family: var(--font-heading); color: #52e591; margin: 0 0 15px; font-size: 17px;">
+            <i class="fa fa-user-plus"></i> ADICIONAR APOIADOR NO HALL
+          </h4>
+          <form action="site.php?p=admin&tab=doacoes" method="post">
+            <input type="hidden" name="admin_action" value="add_supporter">
+            <div class="form-group">
+              <label style="color:#cbd5e1; font-size:12px;">Nick / Personagem do Apoiador:</label>
+              <input type="text" name="sup_name" class="form-control luxury-input" placeholder="Ex: GuerreiroBR" required>
+            </div>
+            <div class="row">
+              <div class="col-xs-7 form-group">
+                <label style="color:#cbd5e1; font-size:12px;">Insígnia / Título:</label>
+                <input type="text" name="sup_tier" class="form-control luxury-input" value="Apoiador Oficial">
+              </div>
+              <div class="col-xs-5 form-group">
+                <label style="color:#cbd5e1; font-size:12px;">Somar à Meta (R$):</label>
+                <input type="text" name="sup_add_raised" class="form-control luxury-input" value="0" placeholder="Ex: 30">
+              </div>
+            </div>
+            <div class="form-group">
+              <label style="color:#cbd5e1; font-size:12px;">Mensagem de Apoio (opcional):</label>
+              <input type="text" name="sup_msg" class="form-control luxury-input" maxlength="180" placeholder="Ex: Vida longa ao MU Dravaryn!">
+            </div>
+            <button type="submit" class="btn btn-success btn-block" style="padding:11px; font-weight:800;">
+              <i class="fa fa-heart"></i> REGISTRAR NO HALL DOS APOIADORES
+            </button>
+          </form>
+
+          <hr style="border-color:rgba(255,255,255,0.1); margin:20px 0 15px;">
+          <h5 style="color:#ffd700; font-weight:700; margin:0 0 10px;">Apoiadores Cadastrados (<?=count($adm_supporters);?>)</h5>
+          <div style="max-height:220px; overflow-y:auto;">
+            <?php if (empty($adm_supporters)): ?>
+              <p style="color:#64748b; font-size:12px;">Nenhum apoiador cadastrado ainda.</p>
+            <?php else: ?>
+              <table class="table table-condensed" style="color:#cbd5e1; font-size:12px; margin:0;">
+                <tbody>
+                <?php foreach ($adm_supporters as $as): ?>
+                  <tr>
+                    <td><strong style="color:#ffd700;"><?=htmlspecialchars($as['player_name'], ENT_QUOTES, 'UTF-8');?></strong></td>
+                    <td><?=htmlspecialchars($as['tier_badge'], ENT_QUOTES, 'UTF-8');?></td>
+                    <td class="text-right">
+                      <form action="site.php?p=admin&tab=doacoes" method="post" style="margin:0; display:inline;">
+                        <input type="hidden" name="admin_action" value="del_supporter">
+                        <input type="hidden" name="sup_id" value="<?=(int)$as['id'];?>">
+                        <button type="submit" class="btn btn-danger btn-xs" onclick="return confirm('Remover apoiador?');"><i class="fa fa-trash"></i></button>
+                      </form>
+                    </td>
+                  </tr>
+                <?php endforeach; ?>
+                </tbody>
+              </table>
+            <?php endif; ?>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <!-- ========================================== -->
+  <!-- TAB 5: SEGURANÇA & PORTAS                  -->
   <!-- ========================================== -->
   <?php elseif ($active_tab === 'seguranca'): ?>
 
