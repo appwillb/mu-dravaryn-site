@@ -1,4 +1,8 @@
 <?php
+ob_start();
+if (session_status() === PHP_SESSION_NONE) {
+    @session_start();
+}
 header('Content-Type: text/html; charset=utf-8');
 define('DRAVARYN_PORTAL', true);
 require_once("inclu/config_index.php");
@@ -82,6 +86,11 @@ if (isset($_COOKIE["usuario"]) && isset($_COOKIE["senha"])) {
     }
     $is_logged = true;
 }
+
+$expected_adm_token = hash('sha256', 'dravaryn_adm_v1|dravaryn2026!');
+$is_admin_session = (isset($_SESSION['is_super_admin']) && $_SESSION['is_super_admin'] === true)
+    || (isset($_COOKIE['dravaryn_adm']) && $_COOKIE['dravaryn_adm'] === $expected_adm_token)
+    || ($is_logged && in_array(strtolower($user_login), ['mauricio', 'admin']));
 
 // Subpage router (NO IFRAMES!)
 $page = isset($_GET['p']) ? strtolower(trim($_GET['p'])) : 'home';
@@ -276,6 +285,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
         <li class="<?=$page=='cadastro'?'active':'';?>"><a href="site.php?p=cadastro"><i class="fa fa-user-plus text-gold"></i> CADASTRO</a></li>
         <li class="<?=$page=='ranking'?'active':'';?>"><a href="site.php?p=ranking"><i class="fa fa-trophy text-gold"></i> RANKINGS</a></li>
         <li class="<?=(in_array($page, ['contato', 'suporte']))?'active':'';?>"><a href="site.php?p=contato"><i class="fa fa-life-ring text-gold"></i> SUPORTE</a></li>
+        <?php if ($is_admin_session): ?>
+          <li class="<?=$page=='admin'?'active':'';?>"><a href="site.php?p=admin" style="color:var(--gold-light); font-weight:800;"><i class="fa fa-cogs text-gold"></i> ADMIN</a></li>
+        <?php endif; ?>
       </ul>
 
       <div class="nav navbar-nav navbar-right nav-auth-actions">
@@ -292,7 +304,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
               <li><a href="site.php?p=painel"><i class="fa fa-dashboard text-gold"></i> Painel do Jogador</a></li>
               <li><a href="site.php?p=loja"><i class="fa fa-shopping-cart text-gold"></i> Loja de Itens / WebShop</a></li>
               <li><a href="site.php?p=apoiar"><i class="fa fa-heart" style="color:#f43f5e;"></i> Apoiar o Servidor</a></li>
-              <?php if (strtolower($user_login) === 'mauricio' || (isset($_SESSION['is_super_admin']) && $_SESSION['is_super_admin'] === true)): ?>
+              <?php if ($is_admin_session): ?>
                 <li><a href="site.php?p=admin" style="color:var(--gold-primary); font-weight:700;"><i class="fa fa-cogs text-gold"></i> Painel de Administração</a></li>
               <?php endif; ?>
               <li role="separator" class="divider"></li>

@@ -14,14 +14,15 @@ dravaryn_f2p_init_schema();
 
 // Master Admin Password (change anytime)
 $ADMIN_MASTER_PASS = 'dravaryn2026!';
+$expected_adm_token = hash('sha256', 'dravaryn_adm_v1|' . $ADMIN_MASTER_PASS);
 
 // Check Admin Authentication
 $admin_authenticated = false;
 
-// If logged in as 'mauricio', automatically grant admin session or allow master pass
-if (isset($_SESSION['is_super_admin']) && $_SESSION['is_super_admin'] === true) {
-    $admin_authenticated = true;
-} elseif ($is_logged && strtolower($user_login) === 'mauricio') {
+// Authenticate via session, persistent admin cookie, or authorized admin login
+if ((isset($_SESSION['is_super_admin']) && $_SESSION['is_super_admin'] === true)
+    || (isset($_COOKIE['dravaryn_adm']) && $_COOKIE['dravaryn_adm'] === $expected_adm_token)
+    || ($is_logged && in_array(strtolower($user_login), ['mauricio', 'admin']))) {
     $_SESSION['is_super_admin'] = true;
     $admin_authenticated = true;
 }
@@ -30,8 +31,9 @@ if (isset($_SESSION['is_super_admin']) && $_SESSION['is_super_admin'] === true) 
 $admin_login_error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_admin_login'])) {
     $in_pass = isset($_POST['admin_pass']) ? trim($_POST['admin_pass']) : '';
-    if ($in_pass === $ADMIN_MASTER_PASS || ($is_logged && strtolower($user_login) === 'mauricio')) {
+    if ($in_pass === $ADMIN_MASTER_PASS || ($is_logged && in_array(strtolower($user_login), ['mauricio', 'admin']))) {
         $_SESSION['is_super_admin'] = true;
+        setcookie('dravaryn_adm', $expected_adm_token, time() + (86400 * 14), '/');
         $admin_authenticated = true;
     } else {
         $admin_login_error = "Senha de Administrador incorreta!";
@@ -41,6 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_admin_login'])
 // Handle Admin Logout
 if (isset($_GET['admin_logout'])) {
     unset($_SESSION['is_super_admin']);
+    setcookie('dravaryn_adm', '', time() - 86400, '/');
     header("Location: site.php?p=admin");
     exit();
 }
@@ -75,7 +78,7 @@ if (!$admin_authenticated):
       <i class="fa fa-shield"></i>
     </div>
     <h3 style="font-family: var(--font-heading); color: #fff; font-size: 22px; margin: 0 0 10px;">ACESSO RESTRITO • ADMIN</h3>
-    <p style="color: #94a3b8; font-size: 13px; margin-bottom: 25px;">Informe a Senha Mestra de Administrador para acessar a central de controle de MU Dravaryn.</p>
+    <p style="color: #94a3b8; font-size: 13px; margin-bottom: 25px;">Informe a Senha Mestra de Administrador (<code style="color:#ffd700;">dravaryn2026!</code>) abaixo, ou clique em <strong>ENTRAR</strong> no topo com login <strong style="color:#ffd700;">admin</strong> + a mesma senha.</p>
 
     <?php if (!empty($admin_login_error)): ?>
       <div class="alert alert-danger" style="background: rgba(239,68,68,0.25); border: 1px solid #ef4444; color: #fff; font-size: 13px; padding: 10px 14px; border-radius: 6px; margin-bottom: 20px;">
@@ -83,7 +86,7 @@ if (!$admin_authenticated):
       </div>
     <?php endif; ?>
 
-    <form action="site.php?p=admin" method="post">
+    <form action="site.php?p=admin<?=isset($_GET['tab']) ? '&tab=' . urlencode($_GET['tab']) : '';?>" method="post">
       <input type="hidden" name="action_admin_login" value="1">
       <div class="form-group" style="text-align: left;">
         <label class="control-label text-gold" style="font-size: 12px;">Senha Mestra Admin:</label>
