@@ -67,8 +67,6 @@ $hof_list = [
     ['role' => 'HIGH ELF',     'name' => !empty($tops_res[4]) ? $tops_res[4] : 'quest3Elf', 'img' => 'img/charelf.jpg'],
     ['role' => 'DUEL MASTER',  'name' => !empty($tops_res[6]) ? $tops_res[6] : 'testgmMg', 'img' => 'img/charmg.jpg'],
     ['role' => 'LORD EMPEROR', 'name' => !empty($tops_res[8]) ? $tops_res[8] : 'test400Dl', 'img' => 'img/dl.jpg'],
-    ['role' => 'DIMENSION M.', 'name' => !empty($tops_res[10]) ? $tops_res[10] : 'testgm2Sum', 'img' => 'img/charbk.jpg'],
-    ['role' => 'FIST MASTER',  'name' => !empty($tops_res[12]) ? $tops_res[12] : 'testgm2Rf', 'img' => 'img/dl.jpg'],
     ['role' => 'TOP GUILDA',   'name' => !empty($tops_res[14]) ? $tops_res[14] : 'Dravaryn', 'img' => 'img/guild.png'],
 ];
 
@@ -121,7 +119,7 @@ $subpage_meta = [
 $page_meta = isset($subpage_meta[$page]) ? $subpage_meta[$page] : [
     'short' => strtoupper($page),
     'title' => strtoupper($page),
-    'desc'  => 'Portal Oficial MU Dravaryn Season 6 Episode 3'
+    'desc'  => 'Portal Oficial MU Dravaryn Season 2 Remastered'
 ];
 
 // Handle Registration POST
@@ -206,11 +204,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MU Dravaryn - Season 6 Episode 3 • Portal Oficial</title>
+  <title>MU Dravaryn - Season 2 Remastered • Portal Oficial</title>
 
-  <meta name="title" content="MU Dravaryn - Season 6 Episode 3 Medium-Slow"/>
-  <meta name="description" content="O maior e mais épico servidor de MU Online Season 6 do Brasil. 50x EXP, 30x Master, 20% Drop. Castle Siege semanal e economia 100% valorizada!"/>
-  <meta name="keywords" content="mu, mu online, mu dravaryn, season 6, season 6 medium, mmorpg, brasil"/>
+  <meta name="title" content="MU Dravaryn - Season 2 Remastered Vulkan Full HD"/>
+  <meta name="description" content="MU Online Season 2 Remastered em motor Vulkan 64-bit Full HD, 240+ FPS e 100% Free-to-Play. 50x EXP, 20% Drop, 5 classes clássicas e Castle Siege!"/>
+  <meta name="keywords" content="mu, mu online, mu dravaryn, season 2, season 2 remastered, vulkan, free to play, brasil"/>
 
   <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
 
@@ -244,7 +242,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
         <img src="img/logo_dravaryn.png" alt="MU Dravaryn" class="brand-logo-img">
         <div class="brand-text-wrap">
           <span class="brand-name">MU <span>DRAVARYN</span></span>
-          <span class="brand-sub">Season 6 Episode 3</span>
+          <span class="brand-sub">Season 2 Remastered</span>
         </div>
       </a>
     </div>
@@ -374,11 +372,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
 
   <div class="vanguard-hero-container">
     <div class="hero-season-badge">
-      <span class="pulse-dot"></span> SEASON 6 EPISODE 3 • CLASSIC MEDIUM-SLOW
+      <span class="pulse-dot"></span> SEASON 2 REMASTERED • VULKAN FULL HD • 100% FREE-TO-PLAY
     </div>
 
     <!-- Centered Majestic Logo -->
-    <img src="img/logo_dravaryn.png" alt="MU Dravaryn Season 6" class="hero-main-logo">
+    <img src="img/logo_dravaryn.png" alt="MU Dravaryn Season 2 Remastered" class="hero-main-logo">
 
     <h1 class="hero-epic-title">
       ENTRE NA <span class="text-gradient-gold">MÁXIMA</span> EXPERIÊNCIA
@@ -653,13 +651,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
           <div class="news-header-top">
             <div style="display:flex;align-items:center;gap:12px;">
               <span class="news-badge">LANÇAMENTO OFICIAL</span>
-              <h4 style="margin:0;color:#fff;font-family:var(--font-heading);font-size:18px;">Grande Abertura MU Dravaryn Season 6 Ep. 3</h4>
+              <h4 style="margin:0;color:#fff;font-family:var(--font-heading);font-size:18px;">Grande Abertura MU Dravaryn Season 2 Remastered</h4>
             </div>
             <div class="news-date"><i class="fa fa-calendar text-gold"></i> <?=date('d/m/Y');?></div>
           </div>
 
           <div class="news-body-content">
-            <p>É com imensa honra que abrimos oficialmente os portais de <strong>MU Dravaryn Season 6 Episode 3</strong>!</p>
+            <p>É com imensa honra que abrimos oficialmente os portais de <strong>MU Dravaryn Season 2 Remastered</strong>!</p>
             <p>O servidor foi desenvolvido durante meses para resgatar a autêntica essência e nostalgia do MU Online clássico, aliando estabilidade moderna, taxas equilibradas e uma economia forte:</p>
             
             <div class="row" style="margin:20px 0;">
@@ -818,19 +816,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
         <div class="subpage-glass-box">
           <div class="section-vanguard-header">
             <h3><i class="fa fa-info-circle text-gold"></i> INFORMAÇÕES <span>DO SERVIDOR</span></h3>
-            <p>Configurações técnicas oficiais do MU Dravaryn Season 6 Episode 3</p>
+            <p>Configurações técnicas oficiais do MU Dravaryn Season 2 Remastered</p>
           </div>
 
           <div class="row" style="margin-top:25px;">
             <div class="col-md-6">
               <table class="table" style="color:#cbd5e1;font-size:14px;">
-                <tr><th class="text-gold">Versão:</th><td>Season 6 Episode 3 Clássico</td></tr>
+                <tr><th class="text-gold">Versão:</th><td>Season 2 Remastered (Vulkan Full HD)</td></tr>
                 <tr><th class="text-gold">Experiência Geral:</th><td>50x (Dinâmica)</td></tr>
-                <tr><th class="text-gold">Experiência Master:</th><td>30x</td></tr>
+                <tr><th class="text-gold">Classes Ativas:</th><td>DK / DW / ELF / MG / DL (5 Clássicas)</td></tr>
                 <tr><th class="text-gold">Drop Rate:</th><td>20% Valorizado</td></tr>
                 <tr><th class="text-gold">Bug Bless:</th><td><span class="text-danger">OFF (100% Desativado)</span></td></tr>
-                <tr><th class="text-gold">Level Máximo:</th><td>400 + 400 Master Level</td></tr>
-                <tr><th class="text-gold">Pontos por Nível:</th><td>DK/DW/ELF/SUM = 5 | MG/DL/RF = 7</td></tr>
+                <tr><th class="text-gold">Level Máximo:</th><td>400</td></tr>
+                <tr><th class="text-gold">Pontos por Nível:</th><td>DK / DW / ELF = 5 | MG / DL = 7</td></tr>
               </table>
             </div>
 
@@ -954,8 +952,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
                 <option value="32" <?=$rank_class===32?'selected':'';?>>Fairy Elf / High Elf</option>
                 <option value="48" <?=$rank_class===48?'selected':'';?>>Magic Gladiator / DM</option>
                 <option value="64" <?=$rank_class===64?'selected':'';?>>Dark Lord / LE</option>
-                <option value="80" <?=$rank_class===80?'selected':'';?>>Summoner / Dimension</option>
-                <option value="96" <?=$rank_class===96?'selected':'';?>>Rage Fighter / Fist</option>
               </select>
             </form>
           </div>
@@ -1470,7 +1466,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
   <div class="container text-center">
     <img src="img/logo_dravaryn.png" alt="MU Dravaryn" class="footer-logo">
     <p style="margin:10px auto;max-width:650px;color:#94a3b8;">
-      MU Dravaryn Season 6 Episode 3 é um servidor privado independente dedicado aos fãs clássicos de MMORPG. Todos os direitos reservados às respectivas marcas.
+      MU Dravaryn Season 2 Remastered é um servidor privado independente 100% Free-to-Play dedicado aos fãs clássicos de MMORPG. Todos os direitos reservados às respectivas marcas.
     </p>
     <p style="font-size:12px;color:#64748b;margin-top:15px;">
       &copy; <?=date('Y');?> MU Dravaryn • Desenvolvido com excelência AAA. • <a href="site.php?p=admin" style="color: rgba(212,175,55,0.7); text-decoration: none;"><i class="fa fa-lock"></i> Painel Admin</a>
