@@ -10424,31 +10424,6 @@ $catalog_delivery_items = [
     ]
 ];
 
-// Season 2 Remastered Filter: remove post-S2 classes (Summoner, Rage Fighter) and S3+ wings/materials
-foreach ($catalog as $cat_k => &$cat_ref) {
-    if (empty($cat_ref['items']) || !is_array($cat_ref['items'])) {
-        continue;
-    }
-    $cat_ref['items'] = array_values(array_filter($cat_ref['items'], function($it) {
-        $cf = isset($it['class_filter']) ? strtolower((string)$it['class_filter']) : '';
-        if ($cf === 'sum' || $cf === 'rf') {
-            return false;
-        }
-        $iid = isset($it['id']) ? strtolower((string)$it['id']) : '';
-        $blocked_fragments = ['wing_wing_of_', 'cape_emperor_lvl3', 'cape_of_fighter', 'cape_of_overrule', 'condor'];
-        foreach ($blocked_fragments as $frag) {
-            if (strpos($iid, $frag) !== false) {
-                return false;
-            }
-        }
-        return true;
-    }));
-}
-unset($cat_ref);
-$catalog = array_filter($catalog, function($c) {
-    return !empty($c['items']);
-});
-
 // 3. Process Purchase POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['buy_item_id'])) {
     if (!$is_logged) {
@@ -10823,6 +10798,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['buy_item_id'])) {
         <button type="button" class="btn btn-xs btn-class-pill" onclick="filterClass('elf', this)" style="background: rgba(15,23,42,0.8); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; font-weight: 600; padding: 5px 12px; border-radius: 4px;">🏹 MUSE ELF</button>
         <button type="button" class="btn btn-xs btn-class-pill" onclick="filterClass('mg', this)" style="background: rgba(15,23,42,0.8); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; font-weight: 600; padding: 5px 12px; border-radius: 4px;">⚔️ MAGIC GLAD.</button>
         <button type="button" class="btn btn-xs btn-class-pill" onclick="filterClass('dl', this)" style="background: rgba(15,23,42,0.8); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; font-weight: 600; padding: 5px 12px; border-radius: 4px;">👑 DARK LORD</button>
+        <button type="button" class="btn btn-xs btn-class-pill" onclick="filterClass('sum', this)" style="background: rgba(15,23,42,0.8); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; font-weight: 600; padding: 5px 12px; border-radius: 4px;">🩸 SUMMONER</button>
+        <button type="button" class="btn btn-xs btn-class-pill" onclick="filterClass('rf', this)" style="background: rgba(15,23,42,0.8); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; font-weight: 600; padding: 5px 12px; border-radius: 4px;">🥊 RAGE FIGHTER</button>
     </div>
 </div>
 
