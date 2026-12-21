@@ -2436,93 +2436,6 @@ $catalog = [
                 'subcat' => 'jewels'
             ]
         ]
-    ],
-    'vip' => [
-        'title' => 'Planos VIP & Privilégios',
-        'icon' => 'fa-diamond',
-        'items' => [
-            [
-                'id' => 'vip_bronze',
-                'name' => 'Plano VIP Bronze (30 Dias)',
-                'desc' => '+30% EXP Geral • +10% Drop • Reset Lv. 380 • Pontos: 400/reset',
-                'options' => ['+30% Bônus de Experiência', '+10% Taxa de Drop & Jóias', 'Reset no Nível 380', '400 Pontos por Reset'],
-                'price_wc' => 1500,
-                'price_gp' => 0,
-                'type' => 'vip',
-                'vip_lvl' => 1,
-                'icon_fa' => 'fa-shield',
-                'badge' => 'Iniciante',
-                'class_filter' => 'all',
-                'subcat' => 'vip'
-            ],
-            [
-                'id' => 'vip_prata',
-                'name' => 'Plano VIP Prata (30 Dias)',
-                'desc' => '+50% EXP Geral • +20% Drop • Reset Lv. 350 • Pontos: 450/reset • Comandos Exclusivos',
-                'options' => ['+50% Bônus de Experiência', '+20% Taxa de Drop & Jóias', 'Reset no Nível 350', '450 Pontos por Reset', 'Comandos Especiais no Chat'],
-                'price_wc' => 3000,
-                'price_gp' => 0,
-                'type' => 'vip',
-                'vip_lvl' => 2,
-                'icon_fa' => 'fa-star',
-                'badge' => 'Mais Popular',
-                'class_filter' => 'all',
-                'subcat' => 'vip'
-            ],
-            [
-                'id' => 'vip_ouro',
-                'name' => 'Plano VIP Ouro (30 Dias)',
-                'desc' => '+100% EXP Geral • +35% Drop • Reset Lv. 300 • Pontos: 500/reset • Sala VIP Exclusiva',
-                'options' => ['+100% Bônus de Experiência', '+35% Taxa de Drop & Jóias', 'Reset no Nível 300', '500 Pontos por Reset', 'Acesso à Sala VIP com Spots Raros'],
-                'price_wc' => 5000,
-                'price_gp' => 0,
-                'type' => 'vip',
-                'vip_lvl' => 3,
-                'icon_fa' => 'fa-trophy',
-                'badge' => 'Máxima Vantagem',
-                'class_filter' => 'all',
-                'subcat' => 'vip'
-            ],
-            [
-                'id' => 'seal_ascension_7d',
-                'name' => 'Seal of Ascension (7 Dias)',
-                'desc' => 'Selo de Ascensão • +50% de Experiência obtida em todos os monstros por 7 dias.',
-                'options' => ['Duração: 7 Dias Corridos', '+50% Bônus de XP Ativo', 'Cumulativo com VIP'],
-                'price_wc' => 500,
-                'price_gp' => 800,
-                'type' => 'item',
-                'icon_fa' => 'fa-bolt',
-                'badge' => '+50% EXP',
-                'class_filter' => 'all',
-                'subcat' => 'buffs'
-            ],
-            [
-                'id' => 'seal_wealth_7d',
-                'name' => 'Seal of Wealth (7 Dias)',
-                'desc' => 'Selo da Riqueza • +100% de Taxa de Drop e Jóias por 7 dias corridos.',
-                'options' => ['Duração: 7 Dias Corridos', '+100% de Drop & Jóias', 'Dobro de itens lendários'],
-                'price_wc' => 600,
-                'price_gp' => 900,
-                'type' => 'item',
-                'icon_fa' => 'fa-money',
-                'badge' => '+100% DROP',
-                'class_filter' => 'all',
-                'subcat' => 'buffs'
-            ],
-            [
-                'id' => 'cherry_blossom_wine',
-                'name' => 'Vinho Flor de Cerejeira (10x)',
-                'desc' => 'Consumível especial que confere +700 de Vida Máxima por 1 hora por garrafa.',
-                'options' => ['Pacote com 10 Garrafas', '+700 de Vida (HP) por Garrafa', 'Duração: 1 Hora cada'],
-                'price_wc' => 200,
-                'price_gp' => 300,
-                'type' => 'item',
-                'icon_fa' => 'fa-glass',
-                'badge' => 'Buff PvP',
-                'class_filter' => 'all',
-                'subcat' => 'buffs'
-            ]
-        ]
     ]
 ];
 
@@ -10767,6 +10680,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['buy_item_id'])) {
     </div>
 </div>
 
+<!-- COMO GANHAR MOEDAS GRÁTIS (VISÍVEL NO TOPO DA LOJA) -->
+<div style="background: rgba(15,23,42,0.88); border: 1px solid rgba(82,229,145,0.4); border-radius: 8px; padding: 16px 20px; margin-bottom: 22px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <strong style="color:#52e591; font-size:14px;"><i class="fa fa-coins"></i> COMO GANHAR WCOINS & GOBLIN POINTS (100% GRÁTIS JOGANDO):</strong>
+        <a href="site.php?p=painel#recompensas" class="btn btn-xs btn-cta-gold" style="font-weight:800; padding:5px 12px;">Resgatar Recompensas no Painel &rarr;</a>
+    </div>
+    <div class="row" style="margin:0 -6px;">
+        <div class="col-md-3 col-xs-6" style="padding:0 6px; margin-bottom:8px;">
+            <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(82,229,145,0.3); border-radius:6px; padding:10px; text-align:center;">
+                <div style="font-size:11px; color:#94a3b8; text-transform:uppercase;">1. Por Reset</div>
+                <div style="font-size:14px; font-weight:800; color:#52e591;">+25 WC / +10 GP</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-xs-6" style="padding:0 6px; margin-bottom:8px;">
+            <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(212,175,55,0.35); border-radius:6px; padding:10px; text-align:center;">
+                <div style="font-size:11px; color:#94a3b8; text-transform:uppercase;">2. Master Reset</div>
+                <div style="font-size:14px; font-weight:800; color:#ffd700;">+500 WC / +150 GP</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-xs-6" style="padding:0 6px; margin-bottom:8px;">
+            <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(56,189,248,0.35); border-radius:6px; padding:10px; text-align:center;">
+                <div style="font-size:11px; color:#94a3b8; text-transform:uppercase;">3. Check-in Diário</div>
+                <div style="font-size:14px; font-weight:800; color:#38bdf8;">+30 a +60 WC / dia</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-xs-6" style="padding:0 6px; margin-bottom:8px;">
+            <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(244,63,94,0.35); border-radius:6px; padding:10px; text-align:center;">
+                <div style="font-size:11px; color:#94a3b8; text-transform:uppercase;">4. Marcos da Conta</div>
+                <div style="font-size:14px; font-weight:800; color:#fb7185;">Até +10.650 WCoins</div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- VAULT DELIVERY INFO NOTICE -->
 <div class="shop-delivery-notice" style="background: rgba(14,24,42,0.85); border: 1px solid rgba(82,229,145,0.35); border-radius: 8px; padding: 14px 20px; margin-bottom: 25px; display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
     <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(82,229,145,0.15); border: 1px solid #52e591; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #52e591; flex-shrink: 0;">
@@ -10805,14 +10752,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['buy_item_id'])) {
 
 <!-- CATEGORY FILTER BUTTONS -->
 <div class="shop-filter-bar" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:30px;">
-    <button type="button" class="btn btn-sm btn-shop-filter active" onclick="filterCategory('all', this)" style="background:rgba(212,175,55,0.25); border:1px solid rgba(212,175,55,0.7); color:#ffd700; font-weight:700; padding:8px 16px; border-radius:6px;">
-        <i class="fa fa-th-large"></i> TODOS OS ITENS
-    </button>
-    <?php foreach ($catalog as $cat_key => $cat): ?>
-    <button type="button" class="btn btn-sm btn-shop-filter" onclick="filterCategory('<?=$cat_key;?>', this)" style="background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.15); color:#cbd5e1; font-weight:700; padding:8px 16px; border-radius:6px;">
+    <?php $first_cat = true; foreach ($catalog as $cat_key => $cat): ?>
+    <button type="button" class="btn btn-sm btn-shop-filter <?=$first_cat?'active':'';?>" onclick="filterCategory('<?=$cat_key;?>', this)" style="<?=$first_cat?'background:rgba(212,175,55,0.25); border:1px solid rgba(212,175,55,0.7); color:#ffd700;':'background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.15); color:#cbd5e1;';?> font-weight:700; padding:8px 16px; border-radius:6px;">
         <i class="fa <?=$cat['icon'];?> text-gold"></i> <?=strtoupper($cat['title']);?> (<?=count($cat['items']);?>)
     </button>
-    <?php endforeach; ?>
+    <?php $first_cat = false; endforeach; ?>
+    <button type="button" class="btn btn-sm btn-shop-filter" onclick="filterCategory('all', this)" style="background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.15); color:#cbd5e1; font-weight:700; padding:8px 16px; border-radius:6px;">
+        <i class="fa fa-th-large"></i> VER TODOS
+    </button>
 </div>
 
 <!-- ALL ITEMS DISPLAYED BY SECTION -->
@@ -10908,7 +10855,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['buy_item_id'])) {
 <!-- JAVASCRIPT CATEGORY FILTER -->
 <script>
 
-let currentCatFilter = 'all';
+let currentCatFilter = 'sets';
 let currentClassFilter = 'all';
 
 function filterShopLive() {
@@ -10924,7 +10871,8 @@ function filterShopLive() {
         const itemClass = col.getAttribute('data-class');
         const itemName = col.getAttribute('data-name');
 
-        const matchCat = (currentCatFilter === 'all' || itemCat === currentCatFilter);
+        // When typing in search, search across ALL categories automatically
+        const matchCat = (q !== '' || currentCatFilter === 'all' || itemCat === currentCatFilter);
         const matchClass = (currentClassFilter === 'all' || itemClass === currentClassFilter || itemClass === 'all');
         const matchSearch = (q === '' || itemName.includes(q));
 
@@ -10939,7 +10887,7 @@ function filterShopLive() {
     // Toggle category sections if empty
     document.querySelectorAll('.shop-category-section').forEach(sec => {
         const hasVisible = sec.querySelectorAll('.shop-item-col[style*="display: block"]').length > 0;
-        sec.style.display = (visibleCount === 0 || hasVisible) ? 'block' : 'none';
+        sec.style.display = hasVisible ? 'block' : 'none';
     });
 }
 
@@ -10977,14 +10925,16 @@ function filterCategory(cat, btn) {
     btn.style.borderColor = 'rgba(212,175,55,0.7)';
     btn.style.color = '#ffd700';
 
-    // Show/hide class pills bar based on category
+    // Keep class pills visible on sets, weapons, wings, or all
     const classPills = document.getElementById('shopClassPills');
     if (classPills) {
-        classPills.style.display = (cat === 'all' || cat === 'sets') ? 'flex' : 'none';
+        classPills.style.display = (cat === 'all' || cat === 'sets' || cat === 'weapons' || cat === 'wings') ? 'flex' : 'none';
     }
 
     filterShopLive();
 }
+
+document.addEventListener('DOMContentLoaded', function() { filterShopLive(); });
 
 </script>
 
