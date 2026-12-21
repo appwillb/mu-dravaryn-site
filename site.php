@@ -1034,23 +1034,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
                 </h4>
                 <table class="table" style="color: #cbd5e1; font-size: 13.5px; margin: 0;">
                   <tr>
-                    <td style="width: 140px;"><code style="background:rgba(212,175,55,0.15);color:var(--gold-light);font-size:13px;padding:3px 8px;border:1px solid rgba(212,175,55,0.3);border-radius:4px;">/reset</code></td>
-                    <td>Reseta o personagem no Level 400. Pontos e status mantidos conforme regra do servidor.</td>
+                    <td style="width: 155px;"><code style="background:rgba(212,175,55,0.15);color:var(--gold-light);font-size:13px;padding:3px 8px;border:1px solid rgba(212,175,55,0.3);border-radius:4px;">/reset</code></td>
+                    <td>Reseta o personagem no Level 400 conforme as regras do servidor.</td>
                   </tr>
                   <tr>
-                    <td><code style="background:rgba(212,175,55,0.15);color:var(--gold-light);font-size:13px;padding:3px 8px;border:1px solid rgba(212,175,55,0.3);border-radius:4px;">/reset auto</code></td>
-                    <td>Ativa/desativa o reset automático contínuo sempre que atingir o nível 400.</td>
+                    <td><code style="background:rgba(212,175,55,0.15);color:var(--gold-light);font-size:13px;padding:3px 8px;border:1px solid rgba(212,175,55,0.3);border-radius:4px;">/resetinfo</code></td>
+                    <td>Mostra no chat os requisitos atuais e informações para realizar o Reset.</td>
                   </tr>
                   <tr>
-                    <td><code style="background:rgba(212,175,55,0.15);color:var(--gold-light);font-size:13px;padding:3px 8px;border:1px solid rgba(212,175,55,0.3);border-radius:4px;">/mreset</code></td>
-                    <td>Master Reset oficial (Requer 300 Resets). Bonifica a conta com WCoins e status nobres.</td>
+                    <td><code style="background:rgba(212,175,55,0.15);color:var(--gold-light);font-size:13px;padding:3px 8px;border:1px solid rgba(212,175,55,0.3);border-radius:4px;">/resetstats</code></td>
+                    <td>Redistribui todos os pontos de atributos do personagem.</td>
                   </tr>
                   <tr>
-                    <td><code style="background:rgba(212,175,55,0.15);color:var(--gold-light);font-size:13px;padding:3px 8px;border:1px solid rgba(212,175,55,0.3);border-radius:4px;">/post &lt;msg&gt;</code></td>
-                    <td>Envia mensagem global no chat de todo o servidor (Visível a todos os jogadores).</td>
+                    <td><code style="background:rgba(212,175,55,0.15);color:var(--gold-light);font-size:13px;padding:3px 8px;border:1px solid rgba(212,175,55,0.3);border-radius:4px;">/offlevel</code></td>
+                    <td>Ativa o up offline (continua upando mesmo após fechar o jogo).</td>
                   </tr>
                   <tr>
-                    <td><code style="background:rgba(212,175,55,0.15);color:var(--gold-light);font-size:13px;padding:3px 8px;border:1px solid rgba(212,175,55,0.3);border-radius:4px;">/limparpk</code></td>
+                    <td><code style="background:rgba(212,175,55,0.15);color:var(--gold-light);font-size:13px;padding:3px 8px;border:1px solid rgba(212,175,55,0.3);border-radius:4px;">/pkclear</code></td>
                     <td>Limpa o status de PK (Assassino) do personagem instantaneamente.</td>
                   </tr>
                 </table>
@@ -1064,24 +1064,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
                 </h4>
                 <table class="table" style="color: #cbd5e1; font-size: 13.5px; margin: 0;">
                   <tr>
-                    <td style="width: 140px;"><code style="background:rgba(82,229,145,0.15);color:#52e591;font-size:13px;padding:3px 8px;border:1px solid rgba(82,229,145,0.3);border-radius:4px;">/f &lt;pontos&gt;</code></td>
-                    <td>Adiciona pontos em Força (Strength). Ex: <code>/f 500</code></td>
+                    <td style="width: 165px;"><code style="background:rgba(82,229,145,0.15);color:#52e591;font-size:13px;padding:3px 8px;border:1px solid rgba(82,229,145,0.3);border-radius:4px;">/addstr &lt;pontos&gt;</code></td>
+                    <td>Adiciona pontos em Força (Strength). Ex: <code>/addstr 500</code></td>
                   </tr>
                   <tr>
-                    <td><code style="background:rgba(82,229,145,0.15);color:#52e591;font-size:13px;padding:3px 8px;border:1px solid rgba(82,229,145,0.3);border-radius:4px;">/a &lt;pontos&gt;</code></td>
-                    <td>Adiciona pontos em Agilidade (Agility). Ex: <code>/a 500</code></td>
+                    <td><code style="background:rgba(82,229,145,0.15);color:#52e591;font-size:13px;padding:3px 8px;border:1px solid rgba(82,229,145,0.3);border-radius:4px;">/addagi &lt;pontos&gt;</code></td>
+                    <td>Adiciona pontos em Agilidade (Agility). Ex: <code>/addagi 500</code></td>
                   </tr>
                   <tr>
-                    <td><code style="background:rgba(82,229,145,0.15);color:#52e591;font-size:13px;padding:3px 8px;border:1px solid rgba(82,229,145,0.3);border-radius:4px;">/v &lt;pontos&gt;</code></td>
-                    <td>Adiciona pontos em Vitalidade (Vitality). Ex: <code>/v 500</code></td>
+                    <td><code style="background:rgba(82,229,145,0.15);color:#52e591;font-size:13px;padding:3px 8px;border:1px solid rgba(82,229,145,0.3);border-radius:4px;">/addvit &lt;pontos&gt;</code></td>
+                    <td>Adiciona pontos em Vitalidade (Vitality). Ex: <code>/addvit 500</code></td>
                   </tr>
                   <tr>
-                    <td><code style="background:rgba(82,229,145,0.15);color:#52e591;font-size:13px;padding:3px 8px;border:1px solid rgba(82,229,145,0.3);border-radius:4px;">/e &lt;pontos&gt;</code></td>
-                    <td>Adiciona pontos em Energia (Energy). Ex: <code>/e 500</code></td>
+                    <td><code style="background:rgba(82,229,145,0.15);color:#52e591;font-size:13px;padding:3px 8px;border:1px solid rgba(82,229,145,0.3);border-radius:4px;">/addene &lt;pontos&gt;</code></td>
+                    <td>Adiciona pontos em Energia (Energy). Ex: <code>/addene 500</code></td>
                   </tr>
                   <tr>
-                    <td><code style="background:rgba(82,229,145,0.15);color:#52e591;font-size:13px;padding:3px 8px;border:1px solid rgba(82,229,145,0.3);border-radius:4px;">/c &lt;pontos&gt;</code></td>
-                    <td>Adiciona pontos em Comando (Command - Apenas Dark Lord). Ex: <code>/c 500</code></td>
+                    <td><code style="background:rgba(82,229,145,0.15);color:#52e591;font-size:13px;padding:3px 8px;border:1px solid rgba(82,229,145,0.3);border-radius:4px;">/addcmd &lt;pontos&gt;</code></td>
+                    <td>Adiciona pontos em Comando (Apenas Dark Lord). Ex: <code>/addcmd 500</code></td>
                   </tr>
                 </table>
               </div>
@@ -1090,32 +1090,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
 
           <div style="background: rgba(10, 20, 35, 0.75); border: 1px solid var(--border-gold); border-radius: 10px; padding: 22px; margin-top: 10px;">
             <h4 style="font-family: var(--font-heading); color: #fff; margin: 0 0 15px; border-bottom: 1px solid rgba(212,175,55,0.25); padding-bottom: 10px;">
-              <i class="fa fa-cubes text-gold"></i> UTILITÁRIOS, BAÚS & GUILDAS
+              <i class="fa fa-cubes text-gold"></i> UTILITÁRIOS, CHAT &amp; GUILDAS (100% GRÁTIS)
             </h4>
             <div class="row">
               <div class="col-md-4 col-sm-6" style="margin-bottom: 15px;">
-                <code style="background:rgba(0,180,255,0.15);color:#38bdf8;font-size:13px;padding:3px 8px;border:1px solid rgba(0,180,255,0.3);border-radius:4px;">/bau &lt;número&gt;</code>
-                <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Alterna entre os baús extras da conta (Ex: <code>/bau 1</code>, <code>/bau 2</code> - Recurso VIP).</p>
+                <code style="background:rgba(0,180,255,0.15);color:#38bdf8;font-size:13px;padding:3px 8px;border:1px solid rgba(0,180,255,0.3);border-radius:4px;">/post &lt;mensagem&gt;</code>
+                <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Envia mensagem global no chat para todos os jogadores do servidor.</p>
               </div>
               <div class="col-md-4 col-sm-6" style="margin-bottom: 15px;">
-                <code style="background:rgba(0,180,255,0.15);color:#38bdf8;font-size:13px;padding:3px 8px;border:1px solid rgba(0,180,255,0.3);border-radius:4px;">/pack &lt;bless|soul&gt; &lt;10|20|30&gt;</code>
-                <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Compacta jóias avulsas do inventário em pacotes compactados no NPC Lahap.</p>
+                <code style="background:rgba(0,180,255,0.15);color:#38bdf8;font-size:13px;padding:3px 8px;border:1px solid rgba(0,180,255,0.3);border-radius:4px;">/openware</code>
+                <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Abre o seu Baú (Warehouse) remotamente de qualquer lugar.</p>
               </div>
               <div class="col-md-4 col-sm-6" style="margin-bottom: 15px;">
-                <code style="background:rgba(0,180,255,0.15);color:#38bdf8;font-size:13px;padding:3px 8px;border:1px solid rgba(0,180,255,0.3);border-radius:4px;">/unpack &lt;bless|soul&gt; &lt;10|20|30&gt;</code>
-                <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Descompacta pacotes de jóias de volta para jóias individuais no inventário.</p>
+                <code style="background:rgba(0,180,255,0.15);color:#38bdf8;font-size:13px;padding:3px 8px;border:1px solid rgba(0,180,255,0.3);border-radius:4px;">/npc &lt;id&gt;</code>
+                <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Abre a loja de um NPC remotamente para comprar poções e suprimentos.</p>
               </div>
               <div class="col-md-4 col-sm-6" style="margin-bottom: 15px;">
-                <code style="background:rgba(0,180,255,0.15);color:#38bdf8;font-size:13px;padding:3px 8px;border:1px solid rgba(0,180,255,0.3);border-radius:4px;">/war &lt;nome_guild&gt;</code>
-                <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Desafia uma guilda oponente para batalha de Guild War.</p>
+                <code style="background:rgba(0,180,255,0.15);color:#38bdf8;font-size:13px;padding:3px 8px;border:1px solid rgba(0,180,255,0.3);border-radius:4px;">/move &lt;mapa&gt;</code>
+                <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Teleporta o personagem para o mapa desejado (Ex: <code>/move Arena</code>).</p>
               </div>
               <div class="col-md-4 col-sm-6" style="margin-bottom: 15px;">
-                <code style="background:rgba(0,180,255,0.15);color:#38bdf8;font-size:13px;padding:3px 8px;border:1px solid rgba(0,180,255,0.3);border-radius:4px;">/soccer &lt;nome_guild&gt;</code>
-                <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Inicia partida de Battle Soccer no estádio de Arena contra a guilda rival.</p>
+                <code style="background:rgba(0,180,255,0.15);color:#38bdf8;font-size:13px;padding:3px 8px;border:1px solid rgba(0,180,255,0.3);border-radius:4px;">/clearinv</code>
+                <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Limpa o inventário (pede confirmação em 10s para evitar acidentes).</p>
               </div>
               <div class="col-md-4 col-sm-6" style="margin-bottom: 15px;">
-                <code style="background:rgba(0,180,255,0.15);color:#38bdf8;font-size:13px;padding:3px 8px;border:1px solid rgba(0,180,255,0.3);border-radius:4px;">/online</code>
-                <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Exibe a quantidade de jogadores conectados em tempo real.</p>
+                <code style="background:rgba(0,180,255,0.15);color:#38bdf8;font-size:13px;padding:3px 8px;border:1px solid rgba(0,180,255,0.3);border-radius:4px;">/war &lt;guild&gt; · /battlesoccer &lt;guild&gt;</code>
+                <p style="color:#94a3b8;font-size:13px;margin-top:6px;">Desafia uma guilda rival para Guild War ou Battle Soccer em Arena.</p>
               </div>
             </div>
           </div>
