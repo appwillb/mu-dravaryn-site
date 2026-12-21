@@ -40,7 +40,7 @@ $acr2         = isset($dados_server[1]) ? (int)$dados_server[1] : 20;
 $acr3         = isset($dados_server[2]) ? (int)$dados_server[2] : 77;
 
 // Fetch Top 5 characters from PostgreSQL view
-$top_chars_res = @mssql_query("SELECT \"Name\", \"cLevel\", \"ResetCount\", \"Class\" FROM public.character ORDER BY \"ResetCount\" DESC, \"cLevel\" DESC LIMIT 5");
+$top_chars_res = @mssql_query("SELECT \"Name\", \"cLevel\", \"ResetCount\", \"Class\" FROM public.character WHERE \"AccountID\" NOT LIKE 'bot%' ORDER BY \"ResetCount\" DESC, \"cLevel\" DESC LIMIT 5");
 $top_characters = [];
 if ($top_chars_res) {
     while ($tc = @mssql_fetch_assoc($top_chars_res)) {
@@ -882,7 +882,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
         $rank_type = isset($_GET['tipo']) ? strtolower(trim($_GET['tipo'])) : 'resets';
         $rank_class = isset($_GET['classe']) ? (int)$_GET['classe'] : -1;
 
-        $where_clauses = [];
+        $where_clauses = ['"AccountID" NOT LIKE \'bot%\''];
         if ($rank_class >= 0) {
             switch ($rank_class) {
                 case 0:  $where_clauses[] = '"Class" IN (0, 1, 2, 3)'; break;
