@@ -4,8 +4,8 @@
 
 session_start();
 
-// Senha carregada da variavel de ambiente UPDATES_PASS no Coolify
-$ADMIN_PASSWORD = getenv('UPDATES_PASS') ?: 'Dravaryn#Upd83!mW5';
+// Senha carregada APENAS da variavel de ambiente UPDATES_PASS no Coolify
+$ADMIN_PASSWORD = getenv('UPDATES_PASS') ?: '';
 
 $baseDir = __DIR__;
 $filesDir = $baseDir . DIRECTORY_SEPARATOR . 'files';
@@ -21,7 +21,7 @@ if (isset($_POST['logout'])) {
 
 $authError = '';
 if (isset($_POST['password'])) {
-    if (hash_equals($ADMIN_PASSWORD, $_POST['password'])) {
+    if ($ADMIN_PASSWORD !== '' && hash_equals($ADMIN_PASSWORD, $_POST['password'])) {
         $_SESSION['dravaryn_upd_auth'] = true;
     } else {
         $authError = 'Senha incorreta.';

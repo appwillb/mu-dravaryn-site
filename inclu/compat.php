@@ -74,13 +74,19 @@ class MuDatabase {
             }
         }
 
-        // 2. HTTP Fallback to pgweb API on port 8088
+        // 2. HTTP Fallback to pgweb API on port 8088 (with Basic Auth support)
         $url = 'http://187.127.26.213:8088/api/query?query=' . urlencode($translated);
+        $headers = "Content-Type: application/x-www-form-urlencoded\r\nContent-Length: 0\r\n";
+        $pgAuthUser = getenv('PGWEB_AUTH_USER');
+        $pgAuthPass = getenv('PGWEB_AUTH_PASS');
+        if ($pgAuthUser && $pgAuthPass) {
+            $headers .= "Authorization: Basic " . base64_encode($pgAuthUser . ":" . $pgAuthPass) . "\r\n";
+        }
         $ctx = stream_context_create([
             'http' => [
                 'method' => 'POST',
                 'timeout' => 4,
-                'header' => "Content-Type: application/x-www-form-urlencoded\r\nContent-Length: 0\r\n"
+                'header' => $headers
             ]
         ]);
 

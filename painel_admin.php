@@ -12,9 +12,9 @@ if (!defined('DRAVARYN_PORTAL')) {
 require_once("inclu/dravaryn_f2p.php");
 dravaryn_f2p_init_schema();
 
-// Master Admin Password loaded from Coolify environment variable (ADMIN_MASTER_PASS)
-$ADMIN_MASTER_PASS = getenv('ADMIN_MASTER_PASS') ?: 'Drv#Adm94!kX7pQ2';
-$expected_adm_token = hash('sha256', 'dravaryn_adm_v1|' . $ADMIN_MASTER_PASS);
+// Master Admin Password loaded ONLY from Coolify environment variable (ADMIN_MASTER_PASS)
+$ADMIN_MASTER_PASS = getenv('ADMIN_MASTER_PASS') ?: '';
+$expected_adm_token = $ADMIN_MASTER_PASS !== '' ? hash('sha256', 'dravaryn_adm_v1|' . $ADMIN_MASTER_PASS) : '';
 
 // Check Admin Authentication
 $admin_authenticated = false;
@@ -31,7 +31,7 @@ if ((isset($_SESSION['is_super_admin']) && $_SESSION['is_super_admin'] === true)
 $admin_login_error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_admin_login'])) {
     $in_pass = isset($_POST['admin_pass']) ? trim($_POST['admin_pass']) : '';
-    if ($in_pass === $ADMIN_MASTER_PASS || ($is_logged && in_array(strtolower($user_login), ['mauricio', 'admin']))) {
+    if (($ADMIN_MASTER_PASS !== '' && hash_equals($ADMIN_MASTER_PASS, $in_pass)) || ($is_logged && in_array(strtolower($user_login), ['mauricio', 'admin']))) {
         $_SESSION['is_super_admin'] = true;
         setcookie('dravaryn_adm', $expected_adm_token, time() + (86400 * 14), '/');
         $admin_authenticated = true;
