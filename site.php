@@ -215,7 +215,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   
   <!-- Master Vanguard-Grade Stylesheet -->
-  <link rel="stylesheet" href="css/site.css?v=6.0">
+  <link rel="stylesheet" href="css/site.css?v=6.1">
+  <style>
+    html, body { overflow-x: hidden; }
+    .modern-navbar .container { width: 100%; max-width: 1360px; padding: 0 18px; }
+    .modern-navbar .navbar-collapse { display: flex !important; align-items: center; justify-content: space-between; }
+    .modern-navbar .nav-links-center { display: flex; align-items: center; flex-wrap: nowrap; gap: 2px; margin: 0 auto; float: none !important; }
+    .modern-navbar .nav-links-center > li > a { padding: 10px 10px !important; font-size: 12.5px !important; white-space: nowrap; letter-spacing: 0.4px; }
+    .modern-navbar .nav-auth-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin: 0 !important; float: none !important; }
+    .modern-navbar .btn-nav-login, .modern-navbar .btn-nav-register { white-space: nowrap; padding: 8px 14px !important; font-size: 12px !important; }
+    @media (max-width: 1120px) {
+      .modern-navbar .navbar-header { float: none; display: flex; align-items: center; justify-content: space-between; width: 100%; }
+      .modern-navbar .navbar-toggle { display: block !important; margin: 0; }
+      .modern-navbar .navbar-collapse.collapse { display: none !important; }
+      .modern-navbar .navbar-collapse.collapse.in { display: block !important; background: rgba(10,14,24,0.98); padding: 14px 10px 18px; border-top: 1px solid rgba(212,175,55,0.25); }
+      .modern-navbar .nav-links-center { display: block; margin: 0 0 12px 0; }
+      .modern-navbar .nav-links-center > li { float: none; }
+      .modern-navbar .nav-links-center > li > a { padding: 10px 12px !important; font-size: 14px !important; }
+      .modern-navbar .nav-auth-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; padding: 6px 12px; }
+    }
+  </style>
 </head>
 
 <body>
@@ -253,28 +272,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
             <i class="fa fa-shopping-cart" style="color:#52e591;"></i> WEBSHOP
           </a>
         </li>
-        <li class="<?=(in_array($page, ['apoiar', 'doar']))?'active':'';?>">
-          <a href="site.php?p=apoiar" style="color:#fda4af; font-weight:700;">
-            <i class="fa fa-heart" style="color:#f43f5e;"></i> APOIAR
-          </a>
-        </li>
 
-        <li class="dropdown <?=(in_array($page, ['info', 'comandos', 'dicas', 'eventos', 'guilds']))?'active':'';?>">
+        <li class="dropdown <?=(in_array($page, ['info', 'ranking', 'comandos', 'dicas', 'eventos', 'guilds', 'apoiar', 'doar']))?'active':'';?>">
           <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
             O JOGO <span class="caret"></span>
           </a>
           <ul class="dropdown-menu">
+            <li><a href="site.php?p=ranking"><i class="fa fa-trophy text-gold"></i> Rankings Oficiais</a></li>
             <li><a href="site.php?p=info"><i class="fa fa-info-circle text-gold"></i> Informações do Servidor</a></li>
             <li><a href="site.php?p=comandos"><i class="fa fa-terminal text-gold"></i> Comandos In-Game</a></li>
-            <li><a href="site.php?p=dicas"><i class="fa fa-lightbulb-o text-gold"></i> Dicas para Iniciantes</a></li>
             <li><a href="site.php?p=eventos"><i class="fa fa-clock-o text-gold"></i> Horários dos Eventos</a></li>
             <li><a href="site.php?p=guilds"><i class="fa fa-shield text-gold"></i> Guildas & Alianças</a></li>
+            <li><a href="site.php?p=dicas"><i class="fa fa-lightbulb-o text-gold"></i> Dicas para Iniciantes</a></li>
+            <li role="separator" class="divider"></li>
+            <li><a href="site.php?p=apoiar" style="color:#fda4af;"><i class="fa fa-heart" style="color:#f43f5e;"></i> Apoiar o Servidor</a></li>
           </ul>
         </li>
 
         <li class="<?=$page=='download'?'active':'';?>"><a href="site.php?p=download"><i class="fa fa-download text-gold"></i> DOWNLOAD</a></li>
-        <li class="<?=$page=='cadastro'?'active':'';?>"><a href="site.php?p=cadastro"><i class="fa fa-user-plus text-gold"></i> CADASTRO</a></li>
-        <li class="<?=$page=='ranking'?'active':'';?>"><a href="site.php?p=ranking"><i class="fa fa-trophy text-gold"></i> RANKINGS</a></li>
         <li class="<?=$page=='voz'?'active':'';?>"><a href="site.php?p=voz" style="color:#52e591;font-weight:700;"><i class="fa fa-microphone"></i> VOZ</a></li>
         <li class="<?=(in_array($page, ['contato', 'suporte']))?'active':'';?>"><a href="site.php?p=contato"><i class="fa fa-life-ring text-gold"></i> SUPORTE</a></li>
         <?php if ($is_admin_session): ?>
@@ -365,19 +380,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
   <div class="vanguard-hero-radial"></div>
 
   <div class="vanguard-hero-container">
-    <div class="hero-season-badge">
-      <span class="pulse-dot"></span> SEASON 6 EPISODE 3 • CLASSIC MEDIUM-SLOW
+    <div class="hero-season-badge" style="border-color:rgba(82,229,145,0.55);color:#52e591;">
+      <span class="pulse-dot"></span> 100% GRÁTIS • SEM VIP • ZERO PAY-TO-WIN
     </div>
 
     <!-- Centered Majestic Logo -->
     <img src="img/logo_dravaryn.png" alt="MU Dravaryn Season 6" class="hero-main-logo">
 
     <h1 class="hero-epic-title">
-      ENTRE NA <span class="text-gradient-gold">MÁXIMA</span> EXPERIÊNCIA
+      MU ONLINE <span class="text-gradient-gold">100% GRÁTIS</span> — SEM VIP
     </h1>
 
     <p class="hero-epic-desc">
-      O maior e mais lendário servidor clássico de MU Online do Brasil. Economia 100% valorizada, PvP rigorosamente calibrado e a mais sangrenta batalha semanal pelo <strong>Castle Siege</strong>!
+      Aqui ninguém compra força com dinheiro real! Conquiste <strong>WCoins, Goblin Points, Sets, Asas e Itens Top 100% jogando</strong>, com PvP equilibrado, <strong>Chat de Voz integrado</strong> e <strong>Castle Siege</strong> semanal!
     </p>
 
     <!-- CTAs -->
