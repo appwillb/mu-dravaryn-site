@@ -245,23 +245,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
   <!-- Master Vanguard-Grade Stylesheet -->
   <link rel="stylesheet" href="css/site.css?v=6.1">
   <style>
-    html, body { overflow-x: hidden; }
+    html, body { overflow-x: hidden; max-width: 100vw; }
+    img { max-width: 100%; }
     .event-card-box { height: 100%; }
-    .modern-navbar .container { width: 100%; max-width: 1360px; padding: 0 18px; }
+    .modern-navbar .container { width: 100% !important; max-width: 1360px !important; padding: 0 18px !important; }
     .modern-navbar .navbar-collapse { display: flex !important; align-items: center; justify-content: space-between; }
     .modern-navbar .nav-links-center { display: flex; align-items: center; flex-wrap: nowrap; gap: 2px; margin: 0 auto; float: none !important; }
     .modern-navbar .nav-links-center > li > a { padding: 10px 10px !important; font-size: 12.5px !important; white-space: nowrap; letter-spacing: 0.4px; }
     .modern-navbar .nav-auth-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin: 0 !important; float: none !important; }
     .modern-navbar .btn-nav-login, .modern-navbar .btn-nav-register { white-space: nowrap; padding: 8px 14px !important; font-size: 12px !important; }
+
     @media (max-width: 1120px) {
-      .modern-navbar .navbar-header { float: none; display: flex; align-items: center; justify-content: space-between; width: 100%; }
-      .modern-navbar .navbar-toggle { display: block !important; margin: 0; }
+      .modern-navbar .container { display: block !important; width: 100% !important; padding: 0 14px !important; flex-wrap: wrap !important; }
+      .modern-navbar .navbar-header { float: none !important; display: flex !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; min-height: 64px; }
+      .modern-navbar .navbar-toggle { display: block !important; float: none !important; margin: 0 !important; border: 1px solid rgba(212,175,55,0.55) !important; background: rgba(212,175,55,0.12) !important; padding: 9px 10px !important; }
+      .modern-navbar .navbar-toggle .icon-bar { background-color: #ffd700 !important; }
+      .modern-navbar .navbar-collapse { margin-left: 0 !important; width: 100% !important; white-space: normal !important; flex-wrap: wrap !important; max-height: 82vh !important; overflow-y: auto !important; }
       .modern-navbar .navbar-collapse.collapse { display: none !important; }
-      .modern-navbar .navbar-collapse.collapse.in { display: block !important; background: rgba(10,14,24,0.98); padding: 14px 10px 18px; border-top: 1px solid rgba(212,175,55,0.25); }
-      .modern-navbar .nav-links-center { display: block; margin: 0 0 12px 0; }
-      .modern-navbar .nav-links-center > li { float: none; }
-      .modern-navbar .nav-links-center > li > a { padding: 10px 12px !important; font-size: 14px !important; }
-      .modern-navbar .nav-auth-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; padding: 6px 12px; }
+      .modern-navbar .navbar-collapse.collapse.in,
+      .modern-navbar .navbar-collapse.collapsing { display: block !important; background: rgba(8,12,22,0.98) !important; padding: 12px 6px 18px !important; border-top: 1px solid rgba(212,175,55,0.3) !important; }
+      .modern-navbar .nav-links-center { display: block !important; width: 100% !important; margin: 0 0 12px 0 !important; }
+      .modern-navbar .nav-links-center > li { float: none !important; display: block !important; width: 100% !important; }
+      .modern-navbar .nav-links-center > li > a { padding: 11px 12px !important; font-size: 14px !important; border-bottom: 1px solid rgba(255,255,255,0.06); }
+      .modern-navbar .dropdown-menu { position: static !important; float: none !important; width: 100% !important; background: rgba(15,23,42,0.95) !important; border: none !important; box-shadow: none !important; padding-left: 12px !important; }
+      .modern-navbar .nav-auth-actions { display: flex !important; flex-direction: column !important; gap: 8px !important; width: 100% !important; padding: 6px 6px 2px !important; }
+      .modern-navbar .nav-auth-actions .btn,
+      .modern-navbar .nav-auth-actions a { width: 100% !important; text-align: center !important; justify-content: center !important; }
+    }
+
+    @media (max-width: 768px) {
+      .brand-logo-img { height: 34px !important; }
+      .brand-name { font-size: 16px !important; }
+      .brand-sub { font-size: 9px !important; }
+      .vanguard-hero { padding: 86px 12px 34px !important; min-height: auto !important; }
+      .hero-season-badge { font-size: 10px !important; padding: 6px 12px !important; white-space: normal !important; line-height: 1.4 !important; max-width: 96% !important; text-align: center !important; display: inline-block !important; }
+      .hero-main-logo { width: 82% !important; max-width: 290px !important; height: auto !important; }
+      .hero-epic-title { font-size: 21px !important; line-height: 1.25 !important; padding: 0 4px !important; }
+      .hero-epic-desc { font-size: 13.5px !important; line-height: 1.55 !important; padding: 0 6px !important; }
+      .hero-cta-wrapper { flex-direction: column !important; gap: 10px !important; width: 100% !important; }
+      .hero-cta-wrapper a { width: 100% !important; justify-content: center !important; }
+      .tactical-hud-dock { flex-wrap: wrap !important; gap: 10px !important; padding: 12px !important; }
+      .tactical-hud-dock > * { flex: 1 1 44% !important; min-width: 130px !important; }
+      .subpage-glass-box, .news-card-master { padding: 16px 14px !important; }
+      .news-header-top { flex-direction: column !important; align-items: flex-start !important; gap: 8px !important; }
+      .table-responsive, .ranking-table-wrap { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+      .vanguard-split-grid, .split-showcase-grid { display: block !important; }
+      .vanguard-split-grid > *, .split-showcase-grid > * { width: 100% !important; margin-bottom: 18px !important; }
     }
   </style>
 </head>
