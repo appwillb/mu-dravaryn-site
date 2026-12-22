@@ -1251,24 +1251,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
             <div class="col-md-4 col-sm-6" style="margin-bottom: 20px;">
               <div class="event-card-box">
                 <div class="event-card-header">
-                  <span class="event-badge-time">A CADA 2 HORAS</span>
-                  <h4><i class="fa fa-fort-awesome text-gold"></i> Blood Castle</h4>
+                  <span class="event-badge-time">A CADA 4 HORAS</span>
+                  <h4><i class="fa fa-fort-awesome text-gold"></i> Blood Castle (1 a 8)</h4>
                 </div>
-                <p class="event-desc">Atravesse a ponte sangrenta, destrua os portões do castelo e devolva a arma sagrada ao Arcanjo.</p>
-                <div class="event-info-line"><strong>Horários:</strong> 00:00 · 02:00 · 04:00 · 06:00 · 08:00 · 10:00 · 12:00 · 14:00 · 16:00 · 18:00 · 20:00 · 22:00</div>
-                <div class="event-reward-line"><strong>Recompensas:</strong> Chaos Box + Jóias nobres</div>
-              </div>
-            </div>
-
-            <div class="col-md-4 col-sm-6" style="margin-bottom: 20px;">
-              <div class="event-card-box">
-                <div class="event-card-header">
-                  <span class="event-badge-time">A CADA 2 HORAS</span>
-                  <h4><i class="fa fa-fire text-gold"></i> Devil Square</h4>
-                </div>
-                <p class="event-desc">Sobreviva a hordas implacáveis de monstros ferozes e ganhe bônus de experiência acelerada e jóias.</p>
-                <div class="event-info-line"><strong>Horários:</strong> 01:00 · 03:00 · 05:00 · 07:00 · 09:00 · 11:00 · 13:00 · 15:00 · 17:00 · 19:00 · 21:00 · 23:00</div>
-                <div class="event-reward-line"><strong>Recompensas:</strong> EXP Máxima + Drop de Jóias</div>
+                <p class="event-desc">Atravesse a ponte, destrua os portões do castelo e devolva a arma sagrada ao Arcanjo.</p>
+                <div class="event-info-line"><strong>Horários (Brasília):</strong> 02:00 · 06:00 · 10:00 · 14:00 · 18:00 · 22:00</div>
+                <div class="event-reward-line"><strong>Recompensas:</strong> Chaos Box + Jóias nobres + EXP</div>
               </div>
             </div>
 
@@ -1276,22 +1264,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
               <div class="event-card-box">
                 <div class="event-card-header">
                   <span class="event-badge-time">A CADA 4 HORAS</span>
-                  <h4><i class="fa fa-shield text-gold"></i> Chaos Castle</h4>
+                  <h4><i class="fa fa-fire text-gold"></i> Devil Square (1 a 7)</h4>
                 </div>
-                <p class="event-desc">Arena de sobrevivência total sem distinção de aliados ou guildas. O último sobrevivente leva a glória.</p>
-                <div class="event-info-line"><strong>Horários:</strong> 01:00 · 05:00 · 09:00 · 13:00 · 17:00 · 21:00</div>
-                <div class="event-reward-line"><strong>Recompensas:</strong> Itens Ancient originais + Jóias</div>
+                <p class="event-desc">Sobreviva às hordas de monstros por 20 minutos com bônus de experiência acelerada e drops.</p>
+                <div class="event-info-line"><strong>Horários (Brasília):</strong> 01:00 · 05:00 · 09:00 · 13:00 · 17:00 · 21:00</div>
+                <div class="event-reward-line"><strong>Recompensas:</strong> EXP Acelerada + Drop de Jóias</div>
               </div>
             </div>
 
             <div class="col-md-4 col-sm-6" style="margin-bottom: 20px;">
               <div class="event-card-box">
                 <div class="event-card-header">
-                  <span class="event-badge-time">A CADA 2 HORAS</span>
+                  <span class="event-badge-time">A CADA 4 HORAS</span>
+                  <h4><i class="fa fa-shield text-gold"></i> Chaos Castle (1 a 7)</h4>
+                </div>
+                <p class="event-desc">Arena de sobrevivência total sem aliados. O último guerreiro de pé leva a premiação.</p>
+                <div class="event-info-line"><strong>Horários (Brasília):</strong> 03:00 · 07:00 · 11:00 · 15:00 · 19:00 · 23:00</div>
+                <div class="event-reward-line"><strong>Recompensas:</strong> Itens Ancient + Jóias</div>
+              </div>
+            </div>
+
+            <div class="col-md-4 col-sm-6" style="margin-bottom: 20px;">
+              <div class="event-card-box">
+                <div class="event-card-header">
+                  <span class="event-badge-time">A CADA 4 HORAS</span>
                   <h4><i class="fa fa-diamond text-gold"></i> Golden Invasion</h4>
                 </div>
-                <p class="event-desc">Invasões de monstros dourados (Golden Dragon, Titan, Lizard King, Tantalos) em Lorencia, Noria, Devias e Tarkan.</p>
-                <div class="event-info-line"><strong>Horários:</strong> A cada 2 horas pares (00:00, 02:00, ...)</div>
+                <p class="event-desc">Invasão de monstros dourados (Golden Dragon, Titan, Lizard King, Tantalos) pelos mapas clássicos.</p>
+                <div class="event-info-line"><strong>Horários (Brasília):</strong> 01:30 · 05:30 · 09:30 · 13:30 · 17:30 · 21:30</div>
                 <div class="event-reward-line"><strong>Recompensas:</strong> Box of Kundun +1 a +5</div>
               </div>
             </div>
@@ -1299,23 +1299,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
             <div class="col-md-4 col-sm-6" style="margin-bottom: 20px;">
               <div class="event-card-box">
                 <div class="event-card-header">
-                  <span class="event-badge-time">A CADA 3 HORAS</span>
+                  <span class="event-badge-time">A CADA 4 HORAS</span>
+                  <h4><i class="fa fa-fire" style="color:#f43f5e;"></i> Red Dragon Invasion</h4>
+                </div>
+                <p class="event-desc">5 Dragões Vermelhos invadem Lorencia, Noria e Devias durante 30 minutos com ótimo drop.</p>
+                <div class="event-info-line"><strong>Horários (Brasília):</strong> 02:30 · 06:30 · 10:30 · 14:30 · 18:30 · 22:30</div>
+                <div class="event-reward-line"><strong>Recompensas:</strong> Jóias &amp; Itens Excelentes</div>
+              </div>
+            </div>
+
+            <div class="col-md-4 col-sm-6" style="margin-bottom: 20px;">
+              <div class="event-card-box">
+                <div class="event-card-header">
+                  <span class="event-badge-time">A CADA 4 HORAS</span>
                   <h4><i class="fa fa-magic text-gold"></i> White Wizard</h4>
                 </div>
-                <p class="event-desc">O temido Mago Branco e seu exército de Destruction Orcs marcham sobre os continentes iniciais.</p>
-                <div class="event-info-line"><strong>Horários:</strong> 02:15 · 05:15 · 08:15 · 11:15 · 14:15 · 17:15 · 20:15 · 23:15</div>
-                <div class="event-reward-line"><strong>Recompensas:</strong> Wizard's Ring (+10% Dano) + Jóias</div>
+                <p class="event-desc">O Mago Branco e seu exército de Orcs marcham sobre Lorencia, Noria ou Devias.</p>
+                <div class="event-info-line"><strong>Horários (Brasília):</strong> 03:30 · 07:30 · 11:30 · 15:30 · 19:30 · 23:30</div>
+                <div class="event-reward-line"><strong>Recompensas:</strong> Wizard's Ring (+10% Dano) + Bless</div>
+              </div>
+            </div>
+
+            <div class="col-md-4 col-sm-6" style="margin-bottom: 20px;">
+              <div class="event-card-box" style="border-color: rgba(82,229,145,0.55);">
+                <div class="event-card-header">
+                  <span class="event-badge-time" style="background:#52e591;color:#081018;">+50% EXP (1 HORA)</span>
+                  <h4><i class="fa fa-bolt" style="color:#52e591;"></i> Happy Hour</h4>
+                </div>
+                <p class="event-desc">Bônus automático de 1.5x de Experiência em todo o servidor durante 60 minutos!</p>
+                <div class="event-info-line"><strong>Horários (Brasília):</strong> 03:05 · 09:05 · 15:05 · 21:05</div>
+                <div class="event-reward-line"><strong>Recompensa:</strong> +50% EXP em todos os mapas</div>
+              </div>
+            </div>
+
+            <div class="col-md-4 col-sm-6" style="margin-bottom: 20px;">
+              <div class="event-card-box">
+                <div class="event-card-header">
+                  <span class="event-badge-time">A CADA 8 HORAS</span>
+                  <h4><i class="fa fa-cogs text-gold"></i> Kanturu / Crywolf / Raklion</h4>
+                </div>
+                <p class="event-desc">Refinery Tower (Maya/Nightmare) às 00:00, 08:00 e 16:00 · Crywolf às 17:30 · Selupan a cada 12h.</p>
+                <div class="event-info-line"><strong>Extras:</strong> Doppelganger &amp; Imperial Guardian (2x EXP no Domingo)</div>
+                <div class="event-reward-line"><strong>Recompensas:</strong> Gemstone, Itens Socket &amp; 380</div>
               </div>
             </div>
 
             <div class="col-md-4 col-sm-6" style="margin-bottom: 20px;">
               <div class="event-card-box" style="border-color: rgba(212,175,55,0.7); background: linear-gradient(145deg, rgba(30,20,10,0.95), rgba(15,10,5,0.95));">
                 <div class="event-card-header">
-                  <span class="event-badge-time" style="background:#d4af37;color:#000;">DOMINGO 20H00</span>
-                  <h4><i class="fa fa-crown text-gold"></i> Castle Siege</h4>
+                  <span class="event-badge-time" style="background:#d4af37;color:#000;">SEMANAL AUTOMÁTICO</span>
+                  <h4><i class="fa fa-trophy text-gold"></i> Castle Siege</h4>
                 </div>
-                <p class="event-desc">A maior e mais épica guerra de alianças pelo domínio da fortaleza de Valley of Loren e da sagrada Land of Trials.</p>
-                <div class="event-info-line"><strong>Horário:</strong> Todos os Domingos às 20h00 (Brasília)</div>
+                <p class="event-desc">A maior guerra de alianças pelo domínio da fortaleza de Valley of Loren e da Land of Trials.</p>
+                <div class="event-info-line"><strong>Ciclo:</strong> Automático semanal (mínimo 5 membros na guilda)</div>
                 <div class="event-reward-line"><strong>Recompensas:</strong> Land of Trials + Impostos do Servidor</div>
               </div>
             </div>
