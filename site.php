@@ -301,7 +301,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
           </a>
         </li>
 
-        <li class="dropdown <?=(in_array($page, ['info', 'ranking', 'comandos', 'dicas', 'eventos', 'guilds', 'apoiar', 'doar']))?'active':'';?>">
+        <li class="dropdown <?=(in_array($page, ['info', 'ranking', 'comandos', 'dicas', 'eventos', 'guilds', 'contato', 'suporte']))?'active':'';?>">
           <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
             O JOGO <span class="caret"></span>
           </a>
@@ -313,13 +313,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
             <li><a href="site.php?p=guilds"><i class="fa fa-shield text-gold"></i> Guildas & Alianças</a></li>
             <li><a href="site.php?p=dicas"><i class="fa fa-lightbulb-o text-gold"></i> Dicas para Iniciantes</a></li>
             <li role="separator" class="divider"></li>
-            <li><a href="site.php?p=apoiar" style="color:#fda4af;"><i class="fa fa-heart" style="color:#f43f5e;"></i> Apoiar o Servidor</a></li>
+            <li><a href="site.php?p=contato"><i class="fa fa-life-ring text-gold"></i> Suporte & Atendimento</a></li>
           </ul>
         </li>
 
         <li class="<?=$page=='download'?'active':'';?>"><a href="site.php?p=download"><i class="fa fa-download text-gold"></i> DOWNLOAD</a></li>
         <li class="<?=$page=='voz'?'active':'';?>"><a href="site.php?p=voz" style="color:#52e591;font-weight:700;"><i class="fa fa-microphone"></i> VOZ</a></li>
-        <li class="<?=(in_array($page, ['contato', 'suporte']))?'active':'';?>"><a href="site.php?p=contato"><i class="fa fa-life-ring text-gold"></i> SUPORTE</a></li>
+        <li class="<?=(in_array($page, ['apoiar', 'doar']))?'active':'';?>"><a href="site.php?p=apoiar" style="color:#fda4af;font-weight:800;"><i class="fa fa-heart" style="color:#f43f5e;"></i> APOIAR</a></li>
         <?php if ($is_admin_session): ?>
           <li class="<?=$page=='admin'?'active':'';?>"><a href="site.php?p=admin" style="color:var(--gold-light); font-weight:800;"><i class="fa fa-cogs text-gold"></i> ADMIN</a></li>
         <?php endif; ?>
