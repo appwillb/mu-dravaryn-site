@@ -83,7 +83,7 @@ $is_admin_session = (isset($_SESSION['is_super_admin']) && $_SESSION['is_super_a
 
 // Subpage router (NO IFRAMES!)
 $page = isset($_GET['p']) ? strtolower(trim($_GET['p'])) : 'home';
-$allowed_pages = ['home', 'painel', 'loja', 'shop', 'apoiar', 'doar', 'cadastro', 'download', 'info', 'ranking', 'comandos', 'contato', 'suporte', 'dicas', 'eventos', 'guilds', 'mudar_senha', 'admin'];
+$allowed_pages = ['home', 'painel', 'loja', 'shop', 'apoiar', 'doar', 'cadastro', 'download', 'info', 'ranking', 'comandos', 'contato', 'suporte', 'dicas', 'eventos', 'guilds', 'mudar_senha', 'admin', 'voz'];
 if (!in_array($page, $allowed_pages)) {
     $page = 'home';
 }
@@ -105,6 +105,7 @@ $subpage_meta = [
     'dicas'       => ['short' => 'Dicas', 'title' => 'DICAS PARA <span>INICIANTES</span>', 'desc' => 'Dicas essenciais de evolução rápida, melhores spots e valorização de jóias.'],
     'eventos'     => ['short' => 'Eventos', 'title' => 'HORÁRIOS DOS <span>EVENTOS</span>', 'desc' => 'Cronograma completo dos eventos automáticos, chefes lendários e Castle Siege.'],
     'guilds'      => ['short' => 'Guildas', 'title' => 'GUILDAS & <span>ALIANÇAS</span>', 'desc' => 'As guildas mais poderosas e temidas do continente de Dravaryn.'],
+    'voz'         => ['short' => 'Chat de Voz', 'title' => 'CHAT DE <span>VOZ OFICIAL</span>', 'desc' => 'Converse em tempo real na Sala Geral, Sala da sua Guilda ou Salas Privadas com amigos (P2P sem lag).'],
 ];
 
 $page_meta = isset($subpage_meta[$page]) ? $subpage_meta[$page] : [
@@ -273,6 +274,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
         <li class="<?=$page=='download'?'active':'';?>"><a href="site.php?p=download"><i class="fa fa-download text-gold"></i> DOWNLOAD</a></li>
         <li class="<?=$page=='cadastro'?'active':'';?>"><a href="site.php?p=cadastro"><i class="fa fa-user-plus text-gold"></i> CADASTRO</a></li>
         <li class="<?=$page=='ranking'?'active':'';?>"><a href="site.php?p=ranking"><i class="fa fa-trophy text-gold"></i> RANKINGS</a></li>
+        <li class="<?=$page=='voz'?'active':'';?>"><a href="site.php?p=voz" style="color:#52e591;font-weight:700;"><i class="fa fa-microphone"></i> VOZ</a></li>
         <li class="<?=(in_array($page, ['contato', 'suporte']))?'active':'';?>"><a href="site.php?p=contato"><i class="fa fa-life-ring text-gold"></i> SUPORTE</a></li>
         <?php if ($is_admin_session): ?>
           <li class="<?=$page=='admin'?'active':'';?>"><a href="site.php?p=admin" style="color:var(--gold-light); font-weight:800;"><i class="fa fa-cogs text-gold"></i> ADMIN</a></li>
@@ -870,6 +872,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
             </div>
           </div>
         </div>
+      </section>
+
+    <?php elseif ($page == 'voz'): ?>
+
+      <!-- CHAT DE VOZ NATIVO -->
+      <section class="subpage-container" style="padding: 20px 0 60px;">
+        <?php include("voz_app.php"); ?>
       </section>
 
     <?php elseif ($page == 'info'): ?>
