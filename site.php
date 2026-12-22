@@ -843,15 +843,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
               <div style="background:rgba(10,27,48,0.7);border:1px solid var(--border-gold);border-radius:10px;padding:25px;text-align:center;">
                 <i class="fa fa-file-archive-o fa-3x text-gold" style="margin-bottom:15px;"></i>
                 <h4 style="font-family:var(--font-heading);color:#fff;margin:0 0 10px;">CLIENTE COMPLETO COM SOM HD</h4>
-                <p style="color:#94a3b8;font-size:13px;margin-bottom:20px;">Tamanho: 1.2 GB • Instalador Oficial com Anti-Hack</p>
+                <p style="color:#94a3b8;font-size:13px;margin-bottom:20px;">Cliente Completo Oficial • Multi-Contas + Chat de Voz + Anti-Hack</p>
                 <div style="display:flex;flex-direction:column;gap:10px;">
-                  <a href="#" class="btn-cta-gold" style="justify-content:center;">
+                  <a href="https://drive.google.com/file/d/1Jz80R0sz-Qz54dRd4fJvE4q8DiDUKFo0/view?usp=sharing" target="_blank" rel="noopener" class="btn-cta-gold" style="justify-content:center;">
                     <i class="fa fa-cloud-download"></i> DOWNLOAD VIA GOOGLE DRIVE
                   </a>
-                  <a href="#" class="btn-cta-blue" style="justify-content:center;">
+                  <a href="https://mega.nz/file/AlBzWYZR#18pkqu28N8o7F8RW-YtMz_Q5ISeeVcDgeTsbduAdETU" target="_blank" rel="noopener" class="btn-cta-blue" style="justify-content:center;">
                     <i class="fa fa-cloud-download"></i> DOWNLOAD VIA MEGA.NZ
                   </a>
-                  <a href="#" class="btn-cta-blue" style="justify-content:center;">
+                  <a href="https://www.mediafire.com/file/mlwbt8y2p2o3vek/Mu-dravaryn.zip/file" target="_blank" rel="noopener" class="btn-cta-blue" style="justify-content:center;">
                     <i class="fa fa-cloud-download"></i> DOWNLOAD VIA MEDIAFIRE
                   </a>
                 </div>
