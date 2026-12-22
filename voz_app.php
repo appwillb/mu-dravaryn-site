@@ -80,7 +80,7 @@ if (!$is_embedded) {
 
           <div class="voz-sec-label" style="margin-top:12px;">Salas Oficiais</div>
           <button type="button" class="voz-room-btn" data-room="geral" id="btnRoomGeral">
-            <span><i class="fa fa-globe" style="color:#38bdf8;"></i> Sala Geral</span>
+            <span><i class="fa fa-globe" style="color:#38bdf8;"></i> ▶ Entrar na Sala Geral</span>
             <span id="cntGeral" style="font-size:11px;color:#94a3b8;">0 online</span>
           </button>
 
@@ -554,6 +554,11 @@ if (!$is_embedded) {
       });
     } else {
       gWrap.innerHTML = '<div style="font-size:11.5px;color:#64748b;padding:4px 2px 8px;"><i class="fa fa-info-circle"></i> Entre em uma Guilda no jogo para liberar a Sala exclusiva da Guilda.</div>';
+    }
+
+    // Auto-join Sala Geral automatically so the player is already connected without extra clicks!
+    if (!state.roomId) {
+      joinRoom('geral', 'Sala Geral');
     }
   }
 
