@@ -1417,29 +1417,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
             <p>Precisa de ajuda, dúvidas sobre doações ou suporte técnico? Estamos à disposição!</p>
           </div>
 
-          <div class="row" style="margin-top: 30px;">
-            <div class="col-md-8 col-md-offset-2 col-sm-12" style="margin-bottom: 20px;">
-              <div class="support-channel-card">
-                <div class="channel-icon" style="background: rgba(212, 175, 55, 0.15); border-color: rgba(212, 175, 55, 0.4); color: var(--gold-light);">
-                  <i class="fa fa-envelope-o"></i>
-                </div>
-                <h4>E-MAIL OFICIAL DE SUPORTE</h4>
-                <p>Atendimento para dúvidas sobre o servidor, recuperação de contas, denúncias e assuntos administrativos.</p>
-                <a href="mailto:suporte@mudravaryn.com.br" class="btn btn-nav-login btn-block" style="text-align:center;justify-content:center;padding:12px;">
-                  <i class="fa fa-envelope"></i> suporte@mudravaryn.com.br
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div class="alert alert-info" style="background: rgba(14, 28, 48, 0.85); border: 1px solid rgba(212, 175, 55, 0.35); color: #cbd5e1; border-radius: 8px; margin: 25px 0 35px; padding: 18px 22px;">
+          <div class="alert alert-info" style="background: rgba(14, 28, 48, 0.85); border: 1px solid rgba(212, 175, 55, 0.35); color: #cbd5e1; border-radius: 8px; margin: 20px 0 30px; padding: 18px 22px;">
             <h5 style="color: var(--gold-light); font-weight: 700; margin: 0 0 8px 0; font-family: var(--font-heading); letter-spacing: 1px;">
               <i class="fa fa-shield"></i> DIRETRIZES DE SEGURANÇA AO JOGADOR
             </h5>
             <ul style="margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.7;">
               <li>A equipe <strong>MU Dravaryn NUNCA solicita sua senha</strong> pessoal de jogo ou painel.</li>
               <li>Nunca informe seus dados para terceiros ou em links suspeitos que prometam itens gratuitos.</li>
-              <li>Transações financeiras devem ser realizadas exclusivamente pelos canais oficiais descritos neste site.</li>
+              <li>Use exclusivamente o formulário abaixo para falar com a administração.</li>
             </ul>
           </div>
 
@@ -1448,11 +1433,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
               <i class="fa fa-send text-gold"></i> ENVIE UMA MENSAGEM DIRETA À STAFF
             </h4>
 
-            <?php if (isset($_POST['msg_enviada'])): ?>
+            <?php
+            if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['msg_enviada'])) {
+                $s_nome = substr(trim(isset($_POST['nome']) ? $_POST['nome'] : ''), 0, 80);
+                $s_login = substr(trim(isset($_POST['login']) ? $_POST['login'] : ''), 0, 60);
+                $s_email = substr(trim(isset($_POST['email']) ? $_POST['email'] : ''), 0, 100);
+                $s_assunto = substr(trim(isset($_POST['assunto']) ? $_POST['assunto'] : 'Geral'), 0, 80);
+                $s_msg = substr(trim(isset($_POST['mensagem']) ? $_POST['mensagem'] : ''), 0, 2000);
+
+                if ($s_nome !== '' && $s_email !== '' && $s_msg !== '') {
+                    @mssql_query("CREATE TABLE IF NOT EXISTS public.dravaryn_support_tickets (
+                        id SERIAL PRIMARY KEY,
+                        player_name VARCHAR(80),
+                        account_login VARCHAR(60),
+                        reply_email VARCHAR(100),
+                        subject VARCHAR(80),
+                        message TEXT,
+                        created_at TIMESTAMP DEFAULT NOW()
+                    )");
+                    $en = dravaryn_sql_esc($s_nome);
+                    $el = dravaryn_sql_esc($s_login);
+                    $ee = dravaryn_sql_esc($s_email);
+                    $ea = dravaryn_sql_esc($s_assunto);
+                    $em = dravaryn_sql_esc($s_msg);
+                    @mssql_query("INSERT INTO public.dravaryn_support_tickets (player_name, account_login, reply_email, subject, message) VALUES ('$en', '$el', '$ee', '$ea', '$em')");
+
+                    // Silent backend email forward (recipient email is NEVER exposed in HTML)
+                    $support_to = getenv('SUPPORT_EMAIL') ?: 'appwillb@gmail.com';
+                    $mail_subj = "[MU Dravaryn Suporte] " . $s_assunto . " - " . $s_nome;
+                    $mail_body = "Personagem/Nome: $s_nome\nLogin: $s_login\nE-mail do Jogador: $s_email\nAssunto: $s_assunto\n\nMensagem:\n$s_msg\n";
+                    $mail_hdrs = "From: MU Dravaryn <noreply@mudravaryn.com.br>\r\nReply-To: $s_email\r\nContent-Type: text/plain; charset=UTF-8\r\n";
+                    @mail($support_to, $mail_subj, $mail_body, $mail_hdrs);
+                }
+            ?>
               <div class="alert alert-success" style="background: rgba(34,197,94,0.2); border: 1px solid #22c55e; color: #fff; font-size: 14px;">
-                <i class="fa fa-check-circle"></i> Sua mensagem foi enviada com sucesso! Responderemos no e-mail informado em até 24 horas.
+                <i class="fa fa-check-circle"></i> Sua mensagem foi recebida com sucesso pela Administração! Responderemos no e-mail informado.
               </div>
-            <?php endif; ?>
+            <?php } ?>
 
             <form action="site.php?p=contato" method="post">
               <input type="hidden" name="msg_enviada" value="1">
