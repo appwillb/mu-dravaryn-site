@@ -381,7 +381,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
 
   <div class="vanguard-hero-container">
     <div class="hero-season-badge" style="border-color:rgba(82,229,145,0.55);color:#52e591;">
-      <span class="pulse-dot"></span> 100% GRÁTIS • SEM VIP • ZERO PAY-TO-WIN
+      <span class="pulse-dot"></span> 🏆 20 ANOS ONLINE • 100% GRÁTIS • SEM VIP • CHAT DE VOZ
     </div>
 
     <!-- Centered Majestic Logo -->
@@ -1560,6 +1560,157 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
   $(document).ready(function() {
     $('#loginModal').modal('show');
   });
+</script>
+<?php endif; ?>
+
+<?php if ($page == 'home' && !isset($_GET['login_error']) && !isset($_GET['login'])): ?>
+<!-- POPUP 20 ANOS MU DRAVARYN (RESPONSIVO) -->
+<style>
+  #dravaryn20Overlay {
+    position: fixed; inset: 0; z-index: 99999;
+    background: rgba(5, 7, 14, 0.84);
+    backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px;
+    animation: drvFadeIn .25s ease-out;
+  }
+  #dravaryn20Overlay.open { display: flex; }
+  @keyframes drvFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .drv20-modal {
+    position: relative; width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto;
+    background: radial-gradient(circle at top center, rgba(212,175,55,0.16) 0%, #0d1220 55%, #080b14 100%);
+    border: 1.5px solid rgba(212,175,55,0.6);
+    border-radius: 16px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.8), 0 0 36px rgba(212,175,55,0.15);
+    padding: 28px 26px 24px;
+    color: #e2e8f0;
+  }
+  .drv20-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(212,175,55,0.4);
+    color: #ffd700; font-size: 18px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: .15s;
+  }
+  .drv20-close:hover { background: rgba(212,175,55,0.25); color: #fff; }
+  .drv20-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(212,175,55,0.16); border: 1px solid rgba(212,175,55,0.6);
+    color: #ffd700; font-size: 11.5px; font-weight: 800; letter-spacing: 1.2px;
+    padding: 5px 14px; border-radius: 24px; text-transform: uppercase;
+  }
+  .drv20-title {
+    font-family: 'Cinzel', serif; font-size: 26px; font-weight: 900; color: #fff;
+    margin: 14px 0 8px; line-height: 1.2;
+  }
+  .drv20-title span { color: #ffd700; }
+  .drv20-sub { font-size: 14px; color: #cbd5e1; margin: 0 auto 20px; max-width: 560px; line-height: 1.5; }
+  .drv20-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; text-align: left; margin-bottom: 22px; }
+  .drv20-item {
+    background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 10px; padding: 13px 14px; display: flex; gap: 12px; align-items: flex-start;
+  }
+  .drv20-item i { font-size: 20px; margin-top: 2px; flex-shrink: 0; }
+  .drv20-item strong { display: block; color: #fff; font-size: 13.5px; margin-bottom: 3px; }
+  .drv20-item span { display: block; color: #94a3b8; font-size: 12px; line-height: 1.4; }
+  .drv20-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+  .drv20-actions a, .drv20-actions button { min-width: 190px; justify-content: center; text-align: center; }
+  @media (max-width: 640px) {
+    .drv20-modal { padding: 22px 16px 18px; }
+    .drv20-title { font-size: 20px; }
+    .drv20-grid { grid-template-columns: 1fr; gap: 9px; }
+    .drv20-actions a, .drv20-actions button { width: 100%; }
+  }
+</style>
+
+<div id="dravaryn20Overlay" role="dialog" aria-modal="true" aria-labelledby="drv20Title">
+  <div class="drv20-modal text-center">
+    <button type="button" class="drv20-close" id="drv20CloseBtn" aria-label="Fechar">&times;</button>
+    <div class="drv20-badge"><i class="fa fa-trophy"></i> 20 ANOS DE SERVIDOR ONLINE</div>
+    <h2 id="drv20Title" class="drv20-title">MU <span>DRAVARYN</span> • NOVA ERA SEASON 6</h2>
+    <p class="drv20-sub">
+      Celebrando <strong>20 anos de tradição e estabilidade</strong> no MU Online — agora totalmente atualizado com recursos exclusivos e <strong>100% Grátis</strong>:
+    </p>
+
+    <div class="drv20-grid">
+      <div class="drv20-item" style="border-color:rgba(82,229,145,0.4);">
+        <i class="fa fa-microphone" style="color:#52e591;"></i>
+        <div>
+          <strong>Chat de Voz Integrado (Novidade!)</strong>
+          <span>Converse em tempo real na Sala Geral, Sala exclusiva da Guilda ou Sala Privada com amigos — P2P sem lag!</span>
+        </div>
+      </div>
+      <div class="drv20-item" style="border-color:rgba(212,175,55,0.4);">
+        <i class="fa fa-gift" style="color:#ffd700;"></i>
+        <div>
+          <strong>100% Grátis • Sem VIP • Zero P2W</strong>
+          <span>Ganhe WCoins e Goblin Points jogando (Resets, Master Resets, Check-in Diário e Conquistas) para usar no WebShop.</span>
+        </div>
+      </div>
+      <div class="drv20-item">
+        <i class="fa fa-desktop" style="color:#38bdf8;"></i>
+        <div>
+          <strong>Launcher Multi-Contas + Auto-Update</strong>
+          <span>Abra várias contas em abas no mesmo Launcher, com cliente HD otimizado e Anti-Hack ativo.</span>
+        </div>
+      </div>
+      <div class="drv20-item">
+        <i class="fa fa-bolt" style="color:#fbbf24;"></i>
+        <div>
+          <strong>Hard Clássico (50x / 30x) &amp; Arena Aberta</strong>
+          <span>Arena liberada com 27 spots, economia valorizada, PvP calibrado e sem Bug Bless.</span>
+        </div>
+      </div>
+      <div class="drv20-item">
+        <i class="fa fa-shield" style="color:#fb7185;"></i>
+        <div>
+          <strong>Castle Siege Semanal &amp; Eventos</strong>
+          <span>Guerras épicas todo domingo às 20h00, Blood Castle, Devil Square, Chaos Castle e invasões diárias.</span>
+        </div>
+      </div>
+      <div class="drv20-item">
+        <i class="fa fa-history" style="color:#a78bfa;"></i>
+        <div>
+          <strong>20 Anos Online de Confiança</strong>
+          <span>Infraestrutura dedicada 24h, banco protegido e equipe comprometida com diversão justa.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="drv20-actions">
+      <a href="site.php?p=cadastro" class="btn btn-cta-gold" style="padding:11px 20px;font-weight:800;">
+        <i class="fa fa-user-plus"></i> CRIAR CONTA GRÁTIS
+      </a>
+      <a href="site.php?p=download" class="btn btn-nav-login" style="padding:11px 20px;font-weight:700;">
+        <i class="fa fa-download"></i> BAIXAR CLIENTE
+      </a>
+      <button type="button" id="drv20SkipBtn" class="btn" style="background:transparent;color:#94a3b8;border:1px solid rgba(255,255,255,0.14);padding:10px 18px;font-size:12.5px;">
+        Entrar no Site
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var overlay = document.getElementById('dravaryn20Overlay');
+  if (!overlay) return;
+  function closeModal() {
+    overlay.classList.remove('open');
+    try { sessionStorage.setItem('dravaryn_20y_seen', '1'); } catch (e) {}
+  }
+  try {
+    if (!sessionStorage.getItem('dravaryn_20y_seen')) {
+      setTimeout(function() { overlay.classList.add('open'); }, 350);
+    }
+  } catch (e) {
+    overlay.classList.add('open');
+  }
+  document.getElementById('drv20CloseBtn').addEventListener('click', closeModal);
+  document.getElementById('drv20SkipBtn').addEventListener('click', closeModal);
+  overlay.addEventListener('click', function(e) { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
+})();
 </script>
 <?php endif; ?>
 
