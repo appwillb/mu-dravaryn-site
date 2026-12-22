@@ -100,8 +100,8 @@ $subpage_meta = [
     'info'        => ['short' => 'Informações', 'title' => 'INFORMAÇÕES <span>DO SERVIDOR</span>', 'desc' => 'Configurações oficiais de experiência, taxas, drops, invasões e regras do jogo.'],
     'ranking'     => ['short' => 'Rankings', 'title' => 'RANKINGS <span>OFICIAIS</span>', 'desc' => 'Classificação em tempo real sincronizada diretamente com o banco de dados.'],
     'comandos'    => ['short' => 'Comandos', 'title' => 'COMANDOS <span>IN-GAME</span>', 'desc' => 'Guia completo de todos os comandos disponíveis no servidor MU Dravaryn.'],
-    'contato'     => ['short' => 'Suporte', 'title' => 'SUPORTE & <span>ATENDIMENTO</span>', 'desc' => 'Canais oficiais de atendimento ao jogador: Discord, WhatsApp e Suporte Técnico.'],
-    'suporte'     => ['short' => 'Suporte', 'title' => 'SUPORTE & <span>ATENDIMENTO</span>', 'desc' => 'Canais oficiais de atendimento ao jogador: Discord, WhatsApp e Suporte Técnico.'],
+    'contato'     => ['short' => 'Suporte', 'title' => 'SUPORTE & <span>ATENDIMENTO</span>', 'desc' => 'Canais oficiais de atendimento ao jogador: WhatsApp, E-mail e Formulário de Suporte.'],
+    'suporte'     => ['short' => 'Suporte', 'title' => 'SUPORTE & <span>ATENDIMENTO</span>', 'desc' => 'Canais oficiais de atendimento ao jogador: WhatsApp, E-mail e Formulário de Suporte.'],
     'dicas'       => ['short' => 'Dicas', 'title' => 'DICAS PARA <span>INICIANTES</span>', 'desc' => 'Dicas essenciais de evolução rápida, melhores spots e valorização de jóias.'],
     'eventos'     => ['short' => 'Eventos', 'title' => 'HORÁRIOS DOS <span>EVENTOS</span>', 'desc' => 'Cronograma completo dos eventos automáticos, chefes lendários e Castle Siege.'],
     'guilds'      => ['short' => 'Guildas', 'title' => 'GUILDAS & <span>ALIANÇAS</span>', 'desc' => 'As guildas mais poderosas e temidas do continente de Dravaryn.'],
@@ -493,8 +493,72 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
 
     <?php if ($page == 'home'): ?>
 
-      <!-- BARRA DE TRANSPARÊNCIA & META MENSAL CONTÍNUA (100% FREE-TO-PLAY) -->
-      <?php dravaryn_render_goal_widget(true); ?>
+      <!-- DESTAQUE HOME: COMO GANHAR MOEDAS GRÁTIS (100% FREE-TO-PLAY) -->
+      <section style="max-width:1280px; margin:24px auto 34px; padding:0 18px;">
+        <div class="subpage-glass-box" style="border:1px solid rgba(82,229,145,0.45); background:linear-gradient(135deg, rgba(12,24,42,0.94) 0%, rgba(15,36,34,0.92) 100%); padding:26px 24px; border-radius:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-bottom:18px;">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div style="width:52px; height:52px; border-radius:12px; background:rgba(82,229,145,0.16); border:1px solid #52e591; display:flex; align-items:center; justify-content:center; font-size:24px; color:#52e591; flex-shrink:0;">
+                <i class="fa fa-coins fa-gift"></i>
+              </div>
+              <div>
+                <span style="display:inline-block; background:rgba(82,229,145,0.18); color:#52e591; border:1px solid rgba(82,229,145,0.45); font-size:11px; font-weight:800; padding:3px 10px; border-radius:20px; letter-spacing:1px; margin-bottom:6px;">
+                  100% FREE-TO-PLAY • SEM VIP • ZERO PAY-TO-WIN
+                </span>
+                <h3 class="font-cinzel" style="margin:0; font-size:22px; font-weight:800; color:#fff;">
+                  COMO GANHAR <span style="color:#ffd700;">MOEDAS GRÁTIS</span> NO MU DRAVARYN
+                </h3>
+                <p style="margin:4px 0 0; color:#cbd5e1; font-size:13.5px;">
+                  Aqui você conquista <strong>WCoins</strong> e <strong>Goblin Points</strong> 100% de graça jogando para trocar por Sets, Armas, Asas e Jóias no WebShop!
+                </p>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a href="site.php?p=painel#recompensas" class="btn btn-cta-gold" style="padding:10px 18px; font-size:13px; font-weight:800;">
+                <i class="fa fa-gift"></i> RESGATAR NO PAINEL
+              </a>
+              <a href="site.php?p=loja" class="btn btn-nav-login" style="padding:10px 18px; font-size:13px; font-weight:700;">
+                <i class="fa fa-shopping-bag"></i> VER WEBSHOP
+              </a>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-3 col-sm-6" style="margin-bottom:12px;">
+              <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(82,229,145,0.35); border-radius:10px; padding:16px; text-align:center; height:100%;">
+                <div style="font-size:22px; color:#52e591; margin-bottom:6px;"><i class="fa fa-refresh"></i></div>
+                <div style="font-size:19px; font-weight:800; color:#52e591;">+25 WC / +10 GP</div>
+                <div style="font-size:13px; font-weight:700; color:#fff; margin-top:4px;">A cada Reset</div>
+                <div style="font-size:12px; color:#94a3b8; margin-top:4px;">Faça seu Reset no jogo ou Painel e receba moedas na hora.</div>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6" style="margin-bottom:12px;">
+              <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(212,175,55,0.4); border-radius:10px; padding:16px; text-align:center; height:100%;">
+                <div style="font-size:22px; color:#ffd700; margin-bottom:6px;"><i class="fa fa-trophy"></i></div>
+                <div style="font-size:19px; font-weight:800; color:#ffd700;">+500 WC / +150 GP</div>
+                <div style="font-size:13px; font-weight:700; color:#fff; margin-top:4px;">Por Master Reset</div>
+                <div style="font-size:12px; color:#94a3b8; margin-top:4px;">Evolua seu personagem ao máximo e ganhe grandes prêmios.</div>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6" style="margin-bottom:12px;">
+              <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(56,189,248,0.4); border-radius:10px; padding:16px; text-align:center; height:100%;">
+                <div style="font-size:22px; color:#38bdf8; margin-bottom:6px;"><i class="fa fa-calendar-check-o"></i></div>
+                <div style="font-size:19px; font-weight:800; color:#38bdf8;">+30 a +60 WC</div>
+                <div style="font-size:13px; font-weight:700; color:#fff; margin-top:4px;">Check-in Diário (+15 GP)</div>
+                <div style="font-size:12px; color:#94a3b8; margin-top:4px;">Entre no Painel todo dia para coletar seu bônus diário grátis.</div>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6" style="margin-bottom:12px;">
+              <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(244,63,94,0.4); border-radius:10px; padding:16px; text-align:center; height:100%;">
+                <div style="font-size:22px; color:#fb7185; margin-bottom:6px;"><i class="fa fa-star"></i></div>
+                <div style="font-size:19px; font-weight:800; color:#fb7185;">+10.650 WC</div>
+                <div style="font-size:13px; font-weight:700; color:#fff; margin-top:4px;">Conquistas da Conta</div>
+                <div style="font-size:12px; color:#94a3b8; margin-top:4px;">Complete metas de level e resets para desbloquear recompensas extras.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- VANGUARD SPLIT SHOWCASE (3D ARCHANGEL + LIVE OPENMU RANKINGS) -->
       <section class="vanguard-split-section">
@@ -639,7 +703,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
           <div class="feature-card">
             <div class="feature-icon-box"><i class="fa fa-comments"></i></div>
             <h4>Comunidade & Suporte Ativo</h4>
-            <p>Comunidade vibrante no Discord oficial, suporte ágil com GM ativa diariamente e eventos especiais todos os fins de semana.</p>
+            <p>Suporte ágil diretamente pelo site e WhatsApp, equipe dedicada e eventos especiais todos os fins de semana.</p>
           </div>
         </div>
       </section>
@@ -1264,20 +1328,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
           </div>
 
           <div class="row" style="margin-top: 30px;">
-            <div class="col-md-4 col-sm-6" style="margin-bottom: 20px;">
-              <div class="support-channel-card">
-                <div class="channel-icon" style="background: rgba(88, 101, 242, 0.15); border-color: rgba(88, 101, 242, 0.4); color: #5865f2;">
-                  <i class="fa fa-comments"></i>
-                </div>
-                <h4>DISCORD OFICIAL</h4>
-                <p>Tire dúvidas, abra tickets com a moderação, confira notícias em tempo real e interaja com os outros jogadores.</p>
-                <a href="https://discord.gg" target="_blank" class="btn btn-discord btn-block">
-                  <i class="fa fa-external-link"></i> ENTRAR NO DISCORD
-                </a>
-              </div>
-            </div>
-
-            <div class="col-md-4 col-sm-6" style="margin-bottom: 20px;">
+            <div class="col-md-6 col-sm-6" style="margin-bottom: 20px;">
               <div class="support-channel-card">
                 <div class="channel-icon" style="background: rgba(37, 211, 102, 0.15); border-color: rgba(37, 211, 102, 0.4); color: #25d366;">
                   <i class="fa fa-whatsapp"></i>
@@ -1290,13 +1341,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
               </div>
             </div>
 
-            <div class="col-md-4 col-sm-12" style="margin-bottom: 20px;">
+            <div class="col-md-6 col-sm-6" style="margin-bottom: 20px;">
               <div class="support-channel-card">
                 <div class="channel-icon" style="background: rgba(212, 175, 55, 0.15); border-color: rgba(212, 175, 55, 0.4); color: var(--gold-light);">
                   <i class="fa fa-envelope-o"></i>
                 </div>
                 <h4>E-MAIL DE CONTATO</h4>
-                <p>Para contatos institucionais, parcerias com influenciadores, denúncias formais e assuntos administrativos.</p>
+                <p>Para contatos institucionais, parcerias, denúncias formais e assuntos administrativos.</p>
                 <a href="mailto:suporte@mudravaryn.com.br" class="btn btn-nav-login btn-block" style="text-align:center;justify-content:center;padding:12px;">
                   <i class="fa fa-envelope"></i> suporte@mudravaryn.com.br
                 </a>

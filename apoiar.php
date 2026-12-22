@@ -14,7 +14,6 @@ $settings   = dravaryn_get_settings();
 $supporters = dravaryn_get_supporters(36);
 $pix_key    = $settings['pix_key'];
 $pix_holder = $settings['pix_holder'];
-$discord    = $settings['discord_url'];
 $qr_url     = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' . urlencode($pix_key);
 ?>
 
@@ -35,7 +34,7 @@ $qr_url     = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' .
     </div>
 
     <p style="color:#cbd5e1; font-size:14px; line-height:1.7; margin-bottom:16px;">
-        Todas as moedas da loja (<strong>WCoins</strong> e <strong>Goblin Points</strong>), VIP, asas, pets e equipamentos do <a href="site.php?p=loja" style="color:#52e591; font-weight:700;">WebShop</a> são conquistados <strong>100% gratuitamente</strong> jogando dentro do servidor e progredindo no <a href="site.php?p=painel#recompensas" style="color:#ffd700; font-weight:700;">Painel do Jogador</a>:
+        Todas as moedas da loja (<strong>WCoins</strong> e <strong>Goblin Points</strong>), asas, pets e equipamentos do <a href="site.php?p=loja" style="color:#52e591; font-weight:700;">WebShop</a> são conquistados <strong>100% gratuitamente</strong> jogando dentro do servidor e progredindo no <a href="site.php?p=painel#recompensas" style="color:#ffd700; font-weight:700;">Painel do Jogador</a>:
     </p>
 
     <div class="row" style="margin-top:10px;">
@@ -66,8 +65,7 @@ $qr_url     = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' .
     </div>
 </div>
 
-<!-- BLOCO 2: TRANSPARÊNCIA & BARRA DE META MENSAL CONTÍNUA -->
-<?php dravaryn_render_goal_widget(false); ?>
+<!-- BLOCO 2: DESTINO DO APOIO VOLUNTÁRIO (SEM VALORES FIXOS) -->
 
 <div class="subpage-glass-box" style="margin-bottom: 24px;">
     <h3 class="font-cinzel text-gold" style="margin:0 0 14px; font-size:18px; font-weight:800;">
@@ -133,7 +131,7 @@ $qr_url     = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' .
             </div>
 
             <div style="font-size:12px; color:#94a3b8; line-height:1.5;">
-                <i class="fa fa-info-circle text-gold"></i> Após contribuir, envie seu comprovante no nosso Discord/Suporte informando o nome do seu personagem ou nick para entrar no <strong>Hall dos Apoiadores</strong> e atualizar o painel de transparência!
+                <i class="fa fa-info-circle text-gold"></i> Contribuição 100% voluntária e de valor livre. Se desejar ter seu nome no <strong>Hall dos Apoiadores</strong>, envie seu nick pelo nosso <a href="site.php?p=contato" style="color:#ffd700;">Suporte</a>!
             </div>
         </div>
     </div>
@@ -152,8 +150,8 @@ $qr_url     = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' .
                     <strong>Nome + Insígnia no Hall dos Apoiadores</strong> oficial aqui no portal
                 </li>
                 <li style="padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08); color:#e2e8f0; font-size:13.5px;">
-                    <i class="fa fa-comments" style="color:#38bdf8; margin-right:8px;"></i>
-                    <strong>Cargo & cor exclusiva no Discord</strong> da comunidade Dravaryn
+                    <i class="fa fa-heart" style="color:#38bdf8; margin-right:8px;"></i>
+                    <strong>Valor 100% livre</strong> — sem metas obrigatórias e sem tabela de preços
                 </li>
                 <li style="padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.08); color:#e2e8f0; font-size:13.5px;">
                     <i class="fa fa-bullhorn" style="color:#52e591; margin-right:8px;"></i>
@@ -165,8 +163,8 @@ $qr_url     = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' .
                 </li>
             </ul>
 
-            <a href="<?=htmlspecialchars($discord, ENT_QUOTES, 'UTF-8');?>" target="_blank" rel="noopener" class="btn btn-nav-login btn-block" style="padding:10px; font-weight:700;">
-                <i class="fa fa-external-link"></i> ENTRAR NO DISCORD OFICIAL & ENVIAR COMPROVANTE
+            <a href="site.php?p=contato" class="btn btn-nav-login btn-block" style="padding:10px; font-weight:700; text-align:center;">
+                <i class="fa fa-envelope"></i> ENVIAR MENSAGEM NO SUPORTE
             </a>
         </div>
     </div>
