@@ -246,6 +246,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
   <link rel="stylesheet" href="css/site.css?v=6.1">
   <style>
     html, body { overflow-x: hidden; }
+    .event-card-box { height: 100%; }
     .modern-navbar .container { width: 100%; max-width: 1360px; padding: 0 18px; }
     .modern-navbar .navbar-collapse { display: flex !important; align-items: center; justify-content: space-between; }
     .modern-navbar .nav-links-center { display: flex; align-items: center; flex-wrap: nowrap; gap: 2px; margin: 0 auto; float: none !important; }
@@ -1140,7 +1141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
             <p>Lista oficial de comandos disponíveis dentro do servidor MU Dravaryn</p>
           </div>
 
-          <div class="row" style="margin-top: 25px;">
+          <div class="row" style="margin-top: 25px; display: flex; flex-wrap: wrap;">
             <div class="col-md-6 col-sm-12" style="margin-bottom: 25px;">
               <div style="background: rgba(10, 20, 35, 0.75); border: 1px solid var(--border-gold); border-radius: 10px; padding: 22px;">
                 <h4 style="font-family: var(--font-heading); color: #fff; margin: 0 0 15px; border-bottom: 1px solid rgba(212,175,55,0.25); padding-bottom: 10px;">
@@ -1247,7 +1248,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
             <p>Cronograma oficial e automático de todos os eventos e invasões de MU Dravaryn</p>
           </div>
 
-          <div class="row" style="margin-top: 25px;">
+          <div class="row" style="margin-top: 25px; display: flex; flex-wrap: wrap;">
             <div class="col-md-4 col-sm-6" style="margin-bottom: 20px;">
               <div class="event-card-box">
                 <div class="event-card-header">
@@ -1370,7 +1371,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
             <p>Acelere sua evolução e domine os segredos do continente de Dravaryn</p>
           </div>
 
-          <div class="row" style="margin-top: 25px;">
+          <div class="row" style="margin-top: 25px; display: flex; flex-wrap: wrap;">
             <div class="col-md-6 col-sm-12" style="margin-bottom: 25px;">
               <div style="background: rgba(10,20,35,0.75); border: 1px solid var(--border-gold); border-radius: 10px; padding: 22px;">
                 <h4 style="font-family: var(--font-heading); color: #fff; margin: 0 0 12px;"><i class="fa fa-map-marker text-gold"></i> ROTA RECOMENDADA DE SPOTS</h4>
