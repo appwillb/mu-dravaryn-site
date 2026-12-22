@@ -12,8 +12,8 @@ if (!defined('DRAVARYN_PORTAL')) {
 require_once("inclu/dravaryn_f2p.php");
 dravaryn_f2p_init_schema();
 
-// Master Admin Password (change anytime)
-$ADMIN_MASTER_PASS = 'dravaryn2026!';
+// Master Admin Password loaded from Coolify environment variable (ADMIN_MASTER_PASS)
+$ADMIN_MASTER_PASS = getenv('ADMIN_MASTER_PASS') ?: 'Drv#Adm94!kX7pQ2';
 $expected_adm_token = hash('sha256', 'dravaryn_adm_v1|' . $ADMIN_MASTER_PASS);
 
 // Check Admin Authentication

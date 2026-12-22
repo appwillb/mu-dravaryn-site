@@ -4,8 +4,8 @@
 
 session_start();
 
-// ALTERE ESTA SENHA ANTES DE SUBIR PARA PRODUCAO
-$ADMIN_PASSWORD = 'DravarynAdmin2026!';
+// Senha carregada da variavel de ambiente UPDATES_PASS no Coolify
+$ADMIN_PASSWORD = getenv('UPDATES_PASS') ?: 'Dravaryn#Upd83!mW5';
 
 $baseDir = __DIR__;
 $filesDir = $baseDir . DIRECTORY_SEPARATOR . 'files';

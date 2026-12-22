@@ -76,7 +76,8 @@ if (isset($_COOKIE["usuario"]) && isset($_COOKIE["senha"])) {
     $is_logged = true;
 }
 
-$expected_adm_token = hash('sha256', 'dravaryn_adm_v1|dravaryn2026!');
+$adm_master_env = getenv('ADMIN_MASTER_PASS') ?: 'Drv#Adm94!kX7pQ2';
+$expected_adm_token = hash('sha256', 'dravaryn_adm_v1|' . $adm_master_env);
 $is_admin_session = (isset($_SESSION['is_super_admin']) && $_SESSION['is_super_admin'] === true)
     || (isset($_COOKIE['dravaryn_adm']) && $_COOKIE['dravaryn_adm'] === $expected_adm_token)
     || ($is_logged && in_array(strtolower($user_login), ['mauricio', 'admin']));
