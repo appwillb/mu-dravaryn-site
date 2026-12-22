@@ -1,7 +1,9 @@
 <?php
 /**
  * MU Dravaryn - WebRTC Voice Chat Signaling & OpenMU Room Auth API
- * Zero audio load on VPS (P2P WebRTC). Uses OpenMU PostgreSQL for account/character/guild verification.
+ * - Uses OpenMU PostgreSQL ONLY for account/character/guild verification.
+ * - Uses ultra-fast local /tmp/dravaryn_voice JSON storage (with flock) for WebRTC signaling
+ *   (zero DB load, zero SQL/URL length limits on SDP offers/answers).
  */
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate');
@@ -9,41 +11,53 @@ header('Cache-Control: no-store, no-cache, must-revalidate');
 require_once("inclu/config_index.php");
 require_once("inclu/dravaryn_f2p.php");
 
+define('VOZ_STATE_FILE', sys_get_temp_dir() . '/dravaryn_voice_state.json');
+
 function voz_json($data, $code = 200) {
     http_response_code($code);
     echo json_encode($data, JSON_UNESCAPED_UNICODE);
     exit();
 }
 
-function voz_init_schema() {
-    static $done = false;
-    if ($done) return;
-    $done = true;
-    @mssql_query("CREATE TABLE IF NOT EXISTS public.dravaryn_voice_peers (
-        peer_id VARCHAR(64) PRIMARY KEY,
-        account_id VARCHAR(64) NOT NULL,
-        char_name VARCHAR(64) NOT NULL,
-        guild_name VARCHAR(64) DEFAULT '',
-        room_id VARCHAR(80) NOT NULL,
-        is_muted BOOLEAN DEFAULT FALSE,
-        last_seen TIMESTAMP DEFAULT NOW()
-    )");
-    @mssql_query("CREATE TABLE IF NOT EXISTS public.dravaryn_voice_signals (
-        id BIGSERIAL PRIMARY KEY,
-        room_id VARCHAR(80) NOT NULL,
-        from_peer VARCHAR(64) NOT NULL,
-        to_peer VARCHAR(64) NOT NULL,
-        sig_type VARCHAR(16) NOT NULL,
-        payload TEXT NOT NULL,
-        created_at TIMESTAMP DEFAULT NOW()
-    )");
-    @mssql_query("CREATE INDEX IF NOT EXISTS idx_voz_peers_room ON public.dravaryn_voice_peers (room_id, last_seen)");
-    @mssql_query("CREATE INDEX IF NOT EXISTS idx_voz_sig_to ON public.dravaryn_voice_signals (to_peer, id)");
-}
+function voz_with_state($callback) {
+    $fp = @fopen(VOZ_STATE_FILE, 'c+');
+    if (!$fp) {
+        voz_json(['ok' => false, 'error' => 'Erro ao acessar estado de voz.'], 500);
+    }
+    flock($fp, LOCK_EX);
+    $raw = stream_get_contents($fp);
+    $state = $raw ? json_decode($raw, true) : null;
+    if (!is_array($state)) {
+        $state = ['peers' => [], 'signals' => []];
+    }
+    if (!isset($state['peers']) || !is_array($state['peers'])) $state['peers'] = [];
+    if (!isset($state['signals']) || !is_array($state['signals'])) $state['signals'] = [];
 
-function voz_cleanup() {
-    @mssql_query("DELETE FROM public.dravaryn_voice_peers WHERE last_seen < NOW() - INTERVAL '18 seconds'");
-    @mssql_query("DELETE FROM public.dravaryn_voice_signals WHERE created_at < NOW() - INTERVAL '60 seconds'");
+    // Prune stale peers (>20s) and old signals (>45s)
+    $now = time();
+    foreach ($state['peers'] as $pid => $p) {
+        if (!isset($p['last_seen']) || ($now - (int)$p['last_seen']) > 20) {
+            unset($state['peers'][$pid]);
+        }
+    }
+    $clean_sigs = [];
+    foreach ($state['signals'] as $s) {
+        if (isset($s['ts']) && ($now - (int)$s['ts']) <= 45) {
+            $clean_sigs[] = $s;
+        }
+    }
+    $state['signals'] = $clean_sigs;
+
+    $result = $callback($state, $now);
+
+    ftruncate($fp, 0);
+    rewind($fp);
+    fwrite($fp, json_encode($state, JSON_UNESCAPED_UNICODE));
+    fflush($fp);
+    flock($fp, LOCK_UN);
+    fclose($fp);
+
+    return $result;
 }
 
 function voz_get_logged_account() {
@@ -63,8 +77,6 @@ function voz_get_user_chars_and_guilds($account) {
         while ($row = @mssql_fetch_assoc($res)) {
             $cname = trim($row['Name']);
             $gname = '';
-
-            // Resolve guild from OpenMU PostgreSQL (try guild schema, then data schema, then public view)
             $cn_esc = dravaryn_sql_esc($cname);
             $g_queries = [
                 "SELECT g.\"Name\" AS gname FROM guild.\"GuildMember\" gm INNER JOIN guild.\"Guild\" g ON g.\"Id\" = gm.\"GuildId\" INNER JOIN data.\"Character\" c ON c.\"Id\" = gm.\"Id\" WHERE LOWER(c.\"Name\") = LOWER('$cn_esc') LIMIT 1",
@@ -81,7 +93,6 @@ function voz_get_user_chars_and_guilds($account) {
                     }
                 }
             }
-
             $chars[] = [
                 'name'   => $cname,
                 'level'  => (int)$row['cLevel'],
@@ -111,11 +122,24 @@ function voz_sanitize_room($room) {
     return '';
 }
 
-voz_init_schema();
+function voz_room_peers($state, $room) {
+    $list = [];
+    foreach ($state['peers'] as $pid => $p) {
+        if ($p['room_id'] === $room) {
+            $list[] = [
+                'peer_id' => $pid,
+                'name'    => $p['char_name'],
+                'guild'   => $p['guild_name'],
+                'muted'   => !empty($p['is_muted']),
+            ];
+        }
+    }
+    usort($list, function($a, $b) { return strcasecmp($a['name'], $b['name']); });
+    return $list;
+}
 
 $action = isset($_REQUEST['action']) ? strtolower(trim($_REQUEST['action'])) : 'me';
 
-// Direct login inside Voice App
 if ($action === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $login = trim(isset($_POST['usuario']) ? $_POST['usuario'] : '');
     $pass  = trim(isset($_POST['senha']) ? $_POST['senha'] : '');
@@ -150,17 +174,17 @@ if ($account === '') {
     voz_json(['ok' => false, 'auth' => false, 'error' => 'Faça login com sua conta do MU Dravaryn para usar o Chat de Voz.'], 401);
 }
 
-voz_cleanup();
-
 if ($action === 'me') {
     $info = voz_get_user_chars_and_guilds($account);
-    $counts = ['geral' => 0];
-    $cr = @mssql_query("SELECT room_id, COUNT(*) AS cnt FROM public.dravaryn_voice_peers WHERE last_seen >= NOW() - INTERVAL '18 seconds' GROUP BY room_id");
-    if ($cr) {
-        while ($r = @mssql_fetch_assoc($cr)) {
-            $counts[$r['room_id']] = (int)$r['cnt'];
+    $counts = voz_with_state(function(&$state) {
+        $c = ['geral' => 0];
+        foreach ($state['peers'] as $p) {
+            $r = $p['room_id'];
+            if (!isset($c[$r])) $c[$r] = 0;
+            $c[$r]++;
         }
-    }
+        return $c;
+    });
     voz_json([
         'ok'      => true,
         'auth'    => true,
@@ -198,7 +222,6 @@ if ($action === 'join') {
         $char_guild = $info['chars'][0]['guild'];
     }
 
-    // Enforce Guild Room membership!
     if (strpos($room, 'guild:') === 0) {
         $req_guild = substr($room, 6);
         $allowed = false;
@@ -214,79 +237,63 @@ if ($action === 'join') {
         }
     }
 
-    $ep = dravaryn_sql_esc($peer_id);
-    $ea = dravaryn_sql_esc($account);
-    $ec = dravaryn_sql_esc($valid_char);
-    $eg = dravaryn_sql_esc($char_guild);
-    $er = dravaryn_sql_esc($room);
-
-    @mssql_query("DELETE FROM public.dravaryn_voice_signals WHERE from_peer = '$ep' OR to_peer = '$ep'");
-    @mssql_query("INSERT INTO public.dravaryn_voice_peers (peer_id, account_id, char_name, guild_name, room_id, is_muted, last_seen)
-        VALUES ('$ep', '$ea', '$ec', '$eg', '$er', FALSE, NOW())
-        ON CONFLICT (peer_id) DO UPDATE SET char_name = EXCLUDED.char_name, guild_name = EXCLUDED.guild_name, room_id = EXCLUDED.room_id, last_seen = NOW()");
-
-    $peers = [];
-    $pr = @mssql_query("SELECT peer_id, char_name, guild_name, is_muted FROM public.dravaryn_voice_peers WHERE room_id = '$er' AND last_seen >= NOW() - INTERVAL '18 seconds' ORDER BY char_name ASC");
-    if ($pr) {
-        while ($row = @mssql_fetch_assoc($pr)) {
-            $peers[] = [
-                'peer_id' => $row['peer_id'],
-                'name'    => $row['char_name'],
-                'guild'   => $row['guild_name'],
-                'muted'   => ($row['is_muted'] === 't' || $row['is_muted'] === true || $row['is_muted'] === '1'),
-            ];
+    $peers = voz_with_state(function(&$state, $now) use ($peer_id, $account, $valid_char, $char_guild, $room) {
+        $state['peers'][$peer_id] = [
+            'account_id' => $account,
+            'char_name'  => $valid_char,
+            'guild_name' => $char_guild,
+            'room_id'    => $room,
+            'is_muted'   => false,
+            'last_seen'  => $now,
+        ];
+        // Clear any leftover signals for this peer_id
+        $kept = [];
+        foreach ($state['signals'] as $s) {
+            if ($s['from'] !== $peer_id && $s['to'] !== $peer_id) $kept[] = $s;
         }
-    }
+        $state['signals'] = $kept;
+        return voz_room_peers($state, $room);
+    });
 
     voz_json(['ok' => true, 'room_id' => $room, 'self_name' => $valid_char, 'peers' => $peers]);
 }
 
 if ($action === 'leave') {
-    $ep = dravaryn_sql_esc($peer_id);
-    @mssql_query("DELETE FROM public.dravaryn_voice_peers WHERE peer_id = '$ep'");
-    @mssql_query("DELETE FROM public.dravaryn_voice_signals WHERE from_peer = '$ep' OR to_peer = '$ep'");
+    voz_with_state(function(&$state) use ($peer_id) {
+        unset($state['peers'][$peer_id]);
+        $kept = [];
+        foreach ($state['signals'] as $s) {
+            if ($s['from'] !== $peer_id && $s['to'] !== $peer_id) $kept[] = $s;
+        }
+        $state['signals'] = $kept;
+        return true;
+    });
     voz_json(['ok' => true]);
 }
 
 if ($action === 'poll') {
     $room = voz_sanitize_room(isset($_POST['room_id']) ? $_POST['room_id'] : '');
-    $muted = (!empty($_POST['is_muted']) && $_POST['is_muted'] === '1') ? 'TRUE' : 'FALSE';
-    $ep = dravaryn_sql_esc($peer_id);
-    $er = dravaryn_sql_esc($room);
+    $muted = (!empty($_POST['is_muted']) && $_POST['is_muted'] === '1');
 
-    @mssql_query("UPDATE public.dravaryn_voice_peers SET last_seen = NOW(), is_muted = $muted WHERE peer_id = '$ep'");
-
-    $peers = [];
-    $pr = @mssql_query("SELECT peer_id, char_name, guild_name, is_muted FROM public.dravaryn_voice_peers WHERE room_id = '$er' AND last_seen >= NOW() - INTERVAL '18 seconds' ORDER BY char_name ASC");
-    if ($pr) {
-        while ($row = @mssql_fetch_assoc($pr)) {
-            $peers[] = [
-                'peer_id' => $row['peer_id'],
-                'name'    => $row['char_name'],
-                'guild'   => $row['guild_name'],
-                'muted'   => ($row['is_muted'] === 't' || $row['is_muted'] === true || $row['is_muted'] === '1'),
-            ];
+    $res = voz_with_state(function(&$state, $now) use ($peer_id, $room, $muted) {
+        if (isset($state['peers'][$peer_id])) {
+            $state['peers'][$peer_id]['last_seen'] = $now;
+            $state['peers'][$peer_id]['is_muted'] = $muted;
         }
-    }
-
-    $signals = [];
-    $max_id = 0;
-    $sr = @mssql_query("SELECT id, from_peer, sig_type, payload FROM public.dravaryn_voice_signals WHERE to_peer = '$ep' AND room_id = '$er' ORDER BY id ASC LIMIT 50");
-    if ($sr) {
-        while ($row = @mssql_fetch_assoc($sr)) {
-            $signals[] = [
-                'from'    => $row['from_peer'],
-                'type'    => $row['sig_type'],
-                'payload' => $row['payload'],
-            ];
-            if ((int)$row['id'] > $max_id) $max_id = (int)$row['id'];
+        $mine = [];
+        $kept = [];
+        foreach ($state['signals'] as $s) {
+            if ($s['to'] === $peer_id && $s['room'] === $room) {
+                $mine[] = ['from' => $s['from'], 'type' => $s['type'], 'payload' => $s['payload']];
+            } else {
+                $kept[] = $s;
+            }
         }
-    }
-    if ($max_id > 0) {
-        @mssql_query("DELETE FROM public.dravaryn_voice_signals WHERE to_peer = '$ep' AND id <= $max_id");
-    }
+        $state['signals'] = $kept;
+        return ['peers' => voz_room_peers($state, $room), 'signals' => $mine];
+    });
 
-    voz_json(['ok' => true, 'peers' => $peers, 'signals' => $signals]);
+    voz_json(['ok' => true, 'peers' => $res['peers'], 'signals' => $res['signals']]);
 }
 
 if ($action === 'signal') {
@@ -295,17 +302,21 @@ if ($action === 'signal') {
     $sig_type = preg_replace('/[^a-z]/', '', isset($_POST['sig_type']) ? $_POST['sig_type'] : '');
     $payload = isset($_POST['payload']) ? $_POST['payload'] : '';
 
-    if ($room === '' || $to_peer === '' || !in_array($sig_type, ['offer', 'answer', 'ice']) || strlen($payload) > 32768) {
+    if ($room === '' || $to_peer === '' || !in_array($sig_type, ['offer', 'answer', 'ice']) || strlen($payload) > 65536) {
         voz_json(['ok' => false, 'error' => 'Sinal inválido.'], 400);
     }
 
-    $ep = dravaryn_sql_esc($peer_id);
-    $et = dravaryn_sql_esc($to_peer);
-    $er = dravaryn_sql_esc($room);
-    $es = dravaryn_sql_esc($sig_type);
-    $ey = dravaryn_sql_esc($payload);
-
-    @mssql_query("INSERT INTO public.dravaryn_voice_signals (room_id, from_peer, to_peer, sig_type, payload) VALUES ('$er', '$ep', '$et', '$es', '$ey')");
+    voz_with_state(function(&$state, $now) use ($room, $peer_id, $to_peer, $sig_type, $payload) {
+        $state['signals'][] = [
+            'room'    => $room,
+            'from'    => $peer_id,
+            'to'      => $to_peer,
+            'type'    => $sig_type,
+            'payload' => $payload,
+            'ts'      => $now,
+        ];
+        return true;
+    });
     voz_json(['ok' => true]);
 }
 

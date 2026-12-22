@@ -141,7 +141,17 @@ if (!$is_embedded) {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun2.l.google.com:19302' }
+      { urls: 'stun:stun.relay.metered.ca:80' },
+      {
+        urls: 'turn:global.relay.metered.ca:80',
+        username: 'e8dd65b92aad6563274e5628',
+        credential: 'e8dd65b92aad6563274e5628'
+      },
+      {
+        urls: 'turn:global.relay.metered.ca:443?transport=tcp',
+        username: 'e8dd65b92aad6563274e5628',
+        credential: 'e8dd65b92aad6563274e5628'
+      }
     ]
   };
 
@@ -156,6 +166,8 @@ if (!$is_embedded) {
     pttDown: false,
     pollTimer: null,
     pcs: {},        // remotePeerId -> RTCPeerConnection
+    pendingIce: {}, // remotePeerId -> RTCIceCandidateInit[]
+    pcStates: {},   // remotePeerId -> string
     audios: {},     // remotePeerId -> HTMLAudioElement
     peersInfo: {},  // remotePeerId -> {name, guild, muted}
     blocked: JSON.parse(localStorage.getItem('dravaryn_voz_blocked') || '{}'),
@@ -261,13 +273,36 @@ if (!$is_embedded) {
       try { state.audios[remoteId].srcObject = null; state.audios[remoteId].remove(); } catch (e) {}
       delete state.audios[remoteId];
     }
+    delete state.pendingIce[remoteId];
+    delete state.pcStates[remoteId];
     delete state.analysers[remoteId];
   }
+
+  async function flushPendingIce(remoteId, pc) {
+    const q = state.pendingIce[remoteId];
+    if (!q || !q.length) return;
+    state.pendingIce[remoteId] = [];
+    for (const c of q) {
+      try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {}
+    }
+  }
+
+  function unlockAllAudio() {
+    if (state.audioCtx && state.audioCtx.state === 'suspended') {
+      state.audioCtx.resume().catch(() => {});
+    }
+    for (const id in state.audios) {
+      state.audios[id].play().catch(() => {});
+    }
+  }
+  document.addEventListener('click', unlockAllAudio);
+  document.addEventListener('touchstart', unlockAllAudio);
 
   async function getOrCreatePC(remoteId, shouldOffer) {
     if (state.pcs[remoteId]) return state.pcs[remoteId];
     const pc = new RTCPeerConnection(ICE_CFG);
     state.pcs[remoteId] = pc;
+    state.pcStates[remoteId] = 'connecting';
 
     if (state.localStream) {
       state.localStream.getTracks().forEach(t => pc.addTrack(t, state.localStream));
@@ -285,16 +320,26 @@ if (!$is_embedded) {
         audio = document.createElement('audio');
         audio.autoplay = true;
         audio.playsInline = true;
+        audio.setAttribute('playsinline', '');
         document.body.appendChild(audio);
         state.audios[remoteId] = audio;
       }
       audio.srcObject = e.streams[0];
       applyRemoteAudioState(remoteId);
       monitorSpeaking(remoteId, e.streams[0]);
-      audio.play().catch(() => {});
+      audio.play().catch(() => {
+        showError('Toque na tela para liberar o áudio do navegador.');
+      });
     };
 
     pc.onconnectionstatechange = () => {
+      state.pcStates[remoteId] = pc.connectionState;
+      const stEl = document.getElementById('peer_st_' + remoteId);
+      if (stEl) {
+        if (pc.connectionState === 'connected') stEl.innerHTML = '<span style="color:#52e591;">● Áudio conectado</span>';
+        else if (pc.connectionState === 'connecting') stEl.innerHTML = '<span style="color:#fbbf24;">● Conectando áudio...</span>';
+        else if (pc.connectionState === 'failed') stEl.innerHTML = '<span style="color:#f87171;">● Reconectando...</span>';
+      }
       if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
         closePeerConnection(remoteId);
       }
@@ -315,15 +360,24 @@ if (!$is_embedded) {
       if (sig.type === 'offer') {
         const pc = await getOrCreatePC(remoteId, false);
         await pc.setRemoteDescription(new RTCSessionDescription(data));
+        await flushPendingIce(remoteId, pc);
         const ans = await pc.createAnswer();
         await pc.setLocalDescription(ans);
         await api('signal', { room_id: state.roomId, to_peer: remoteId, sig_type: 'answer', payload: JSON.stringify(ans) });
       } else if (sig.type === 'answer') {
         const pc = state.pcs[remoteId];
-        if (pc) await pc.setRemoteDescription(new RTCSessionDescription(data));
+        if (pc) {
+          await pc.setRemoteDescription(new RTCSessionDescription(data));
+          await flushPendingIce(remoteId, pc);
+        }
       } else if (sig.type === 'ice') {
         const pc = state.pcs[remoteId];
-        if (pc) await pc.addIceCandidate(new RTCIceCandidate(data));
+        if (pc && pc.remoteDescription && pc.remoteDescription.type) {
+          await pc.addIceCandidate(new RTCIceCandidate(data));
+        } else {
+          if (!state.pendingIce[remoteId]) state.pendingIce[remoteId] = [];
+          state.pendingIce[remoteId].push(data);
+        }
       }
     } catch (e) {}
   }
@@ -355,7 +409,8 @@ if (!$is_embedded) {
               ${p.name}${isMe ? ' <span style="color:#52e591;font-size:11px;">(Você)</span>' : ''}${guildTag}
             </div>
             <div style="font-size:11.5px;color:#94a3b8;">
-              ${p.muted ? '<i class="fa fa-microphone-slash" style="color:#f87171;"></i> Mutado' : '<i class="fa fa-microphone" style="color:#52e591;"></i> Conectado'}
+              ${p.muted ? '<i class="fa fa-microphone-slash" style="color:#f87171;"></i> Mutado' : '<i class="fa fa-microphone" style="color:#52e591;"></i> Microfone ON'}
+              ${!isMe ? ` • <span id="peer_st_${p.peer_id}">${state.pcStates[p.peer_id] === 'connected' ? '<span style="color:#52e591;">● Áudio conectado</span>' : '<span style="color:#fbbf24;">● Conectando áudio...</span>'}</span>` : ''}
               ${isBlocked ? ' • <strong style="color:#f87171;">BLOQUEADO POR VOCÊ</strong>' : ''}
             </div>
           </div>
