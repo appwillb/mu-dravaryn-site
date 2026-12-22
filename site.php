@@ -39,8 +39,8 @@ $server_on    = isset($dados_server[0]) ? (int)$dados_server[0] : 1;
 $acr2         = isset($dados_server[1]) ? (int)$dados_server[1] : 20;
 $acr3         = isset($dados_server[2]) ? (int)$dados_server[2] : 77;
 
-// Fetch Top 5 characters from PostgreSQL view
-$top_chars_res = @mssql_query("SELECT \"Name\", \"cLevel\", \"ResetCount\", \"Class\" FROM public.character WHERE \"AccountID\" NOT LIKE 'bot%' ORDER BY \"ResetCount\" DESC, \"cLevel\" DESC LIMIT 5");
+// Fetch Top 5 characters from PostgreSQL view (excluding bots and GMs)
+$top_chars_res = @mssql_query("SELECT \"Name\", \"cLevel\", \"ResetCount\", \"Class\" FROM public.character WHERE \"AccountID\" NOT LIKE 'bot%' AND \"Name\" NOT IN (SELECT \"Name\" FROM data.\"Character\" WHERE \"CharacterStatus\" >= 8) ORDER BY \"ResetCount\" DESC, \"cLevel\" DESC LIMIT 5");
 $top_characters = [];
 if ($top_chars_res) {
     while ($tc = @mssql_fetch_assoc($top_chars_res)) {
@@ -48,28 +48,17 @@ if ($top_chars_res) {
     }
 }
 
-// Fallback if empty
-if (empty($top_characters)) {
-    $top_characters = [
-        ['Name' => 'testgm2Sum', 'cLevel' => 48, 'ResetCount' => 0, 'Class' => 82],
-        ['Name' => 'testgm2Rf',  'cLevel' => 48, 'ResetCount' => 0, 'Class' => 98],
-        ['Name' => 'quest3Dw',   'cLevel' => 48, 'ResetCount' => 0, 'Class' => 2],
-        ['Name' => 'testgmElf',  'cLevel' => 48, 'ResetCount' => 0, 'Class' => 34],
-        ['Name' => 'testgmMg',   'cLevel' => 48, 'ResetCount' => 0, 'Class' => 50],
-    ];
-}
-
 // Hall of Fame top characters
 $tops_res = @mssql_fetch_row(@mssql_query("SELECT valor1, valor2, valor3, valor4, valor5, valor6, valor7, valor8, valor9, valor10, valor11, valor12, valor13, valor14, valor15, valor16 FROM public.fn_tops()"));
 $hof_list = [
-    ['role' => 'GRAND MASTER', 'name' => !empty($tops_res[0]) ? $tops_res[0] : 'quest3Dw', 'img' => 'img/charsm.jpg'],
-    ['role' => 'BLADE MASTER', 'name' => !empty($tops_res[2]) ? $tops_res[2] : 'test400Dk', 'img' => 'img/charbk.jpg'],
-    ['role' => 'HIGH ELF',     'name' => !empty($tops_res[4]) ? $tops_res[4] : 'quest3Elf', 'img' => 'img/charelf.jpg'],
-    ['role' => 'DUEL MASTER',  'name' => !empty($tops_res[6]) ? $tops_res[6] : 'testgmMg', 'img' => 'img/charmg.jpg'],
-    ['role' => 'LORD EMPEROR', 'name' => !empty($tops_res[8]) ? $tops_res[8] : 'test400Dl', 'img' => 'img/dl.jpg'],
-    ['role' => 'DIMENSION M.', 'name' => !empty($tops_res[10]) ? $tops_res[10] : 'testgm2Sum', 'img' => 'img/charbk.jpg'],
-    ['role' => 'FIST MASTER',  'name' => !empty($tops_res[12]) ? $tops_res[12] : 'testgm2Rf', 'img' => 'img/dl.jpg'],
-    ['role' => 'TOP GUILDA',   'name' => !empty($tops_res[14]) ? $tops_res[14] : 'Dravaryn', 'img' => 'img/guild.png'],
+    ['role' => 'GRAND MASTER', 'name' => !empty($tops_res[0]) ? $tops_res[0] : 'Em disputa', 'img' => 'img/charsm.jpg'],
+    ['role' => 'BLADE MASTER', 'name' => !empty($tops_res[2]) ? $tops_res[2] : 'Em disputa', 'img' => 'img/charbk.jpg'],
+    ['role' => 'HIGH ELF',     'name' => !empty($tops_res[4]) ? $tops_res[4] : 'Em disputa', 'img' => 'img/charelf.jpg'],
+    ['role' => 'DUEL MASTER',  'name' => !empty($tops_res[6]) ? $tops_res[6] : 'Em disputa', 'img' => 'img/charmg.jpg'],
+    ['role' => 'LORD EMPEROR', 'name' => !empty($tops_res[8]) ? $tops_res[8] : 'Em disputa', 'img' => 'img/dl.jpg'],
+    ['role' => 'DIMENSION M.', 'name' => !empty($tops_res[10]) ? $tops_res[10] : 'Em disputa', 'img' => 'img/charbk.jpg'],
+    ['role' => 'FIST MASTER',  'name' => !empty($tops_res[12]) ? $tops_res[12] : 'Em disputa', 'img' => 'img/dl.jpg'],
+    ['role' => 'TOP GUILDA',   'name' => !empty($tops_res[14]) ? $tops_res[14] : 'Em disputa', 'img' => 'img/guild.png'],
 ];
 
 // Active logged user check
@@ -101,12 +90,12 @@ if (!in_array($page, $allowed_pages)) {
 
 $subpage_meta = [
     'painel'      => ['short' => 'Painel', 'title' => 'PAINEL DO <span>JOGADOR</span>', 'desc' => 'Gerencie seus personagens, resets, recompensas Free-to-Play, distribuição de pontos e atributos da conta.'],
-    'admin'       => ['short' => 'Administração', 'title' => 'PAINEL DE <span>ADMINISTRAÇÃO</span>', 'desc' => 'Central de controle mestre: contas, personagens, WCoins, VIP, meta de doações, spots e segurança.'],
-    'loja'        => ['short' => 'WebShop', 'title' => 'LOJA DE ITENS & <span>WEBSHOP</span>', 'desc' => '100% Free-to-Play: conquiste WCoins e Goblin Points jogando para trocar por VIP, Sets, Armas, Asas e Jóias.'],
-    'shop'        => ['short' => 'WebShop', 'title' => 'LOJA DE ITENS & <span>WEBSHOP</span>', 'desc' => '100% Free-to-Play: conquiste WCoins e Goblin Points jogando para trocar por VIP, Sets, Armas, Asas e Jóias.'],
+    'admin'       => ['short' => 'Administração', 'title' => 'PAINEL DE <span>ADMINISTRAÇÃO</span>', 'desc' => 'Central de controle mestre: contas, personagens, WCoins, meta de apoio, spots e segurança.'],
+    'loja'        => ['short' => 'WebShop', 'title' => 'LOJA DE ITENS & <span>WEBSHOP</span>', 'desc' => '100% Free-to-Play: conquiste WCoins e Goblin Points jogando para trocar por Sets, Armas, Asas e Jóias.'],
+    'shop'        => ['short' => 'WebShop', 'title' => 'LOJA DE ITENS & <span>WEBSHOP</span>', 'desc' => '100% Free-to-Play: conquiste WCoins e Goblin Points jogando para trocar por Sets, Armas, Asas e Jóias.'],
     'apoiar'      => ['short' => 'Apoiar', 'title' => 'APOIE O <span>MU DRAVARYN</span>', 'desc' => 'Servidor 100% Free-to-Play mantido com transparência pela comunidade'],
     'doar'        => ['short' => 'Apoiar', 'title' => 'APOIE O <span>MU DRAVARYN</span>', 'desc' => 'Servidor 100% Free-to-Play mantido com transparência pela comunidade'],
-    'cadastro'    => ['short' => 'Cadastro', 'title' => 'CRIAR <span>NOVA CONTA</span>', 'desc' => 'Cadastre-se gratuitamente agora e receba 3 Dias VIP para turbinar seu início!'],
+    'cadastro'    => ['short' => 'Cadastro', 'title' => 'CRIAR <span>NOVA CONTA</span>', 'desc' => 'Cadastre-se gratuitamente agora e jogue em um servidor 100% Free-to-Play (sem VIP)!'],
     'download'    => ['short' => 'Download', 'title' => 'DOWNLOAD <span>DO CLIENTE</span>', 'desc' => 'Baixe o instalador oficial completo com som HD e anti-hack integrado.'],
     'info'        => ['short' => 'Informações', 'title' => 'INFORMAÇÕES <span>DO SERVIDOR</span>', 'desc' => 'Configurações oficiais de experiência, taxas, drops, invasões e regras do jogo.'],
     'ranking'     => ['short' => 'Rankings', 'title' => 'RANKINGS <span>OFICIAIS</span>', 'desc' => 'Classificação em tempo real sincronizada diretamente com o banco de dados.'],
@@ -394,7 +383,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
         <i class="fa fa-user-plus fa-lg"></i>
         <div>
           <span>CRIAR CONTA GRÁTIS</span>
-          <span class="btn-cta-sub">Registro rápido • 3 Dias VIP</span>
+          <span class="btn-cta-sub">Registro rápido • 100% Grátis</span>
         </div>
       </a>
 
@@ -539,6 +528,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
                     </tr>
                   </thead>
                   <tbody>
+                    <?php if (empty($top_characters)): ?>
+                      <tr>
+                        <td colspan="5" style="text-align:center;color:#94a3b8;padding:24px;">
+                          Nenhum jogador no ranking ainda — seja o primeiro a conquistar o topo!
+                        </td>
+                      </tr>
+                    <?php else: ?>
                     <?php 
                     $rank = 1;
                     foreach ($top_characters as $c): 
@@ -570,6 +566,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
                       $rank++;
                     endforeach; 
                     ?>
+                    <?php endif; ?>
                   </tbody>
                 </table>
               </div>
@@ -679,7 +676,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
                 <i class="fa fa-check text-gold"></i> <strong>Castle Siege:</strong> Todo domingo às 20h00
               </div>
               <div class="col-md-4 col-sm-6" style="margin-bottom:10px;">
-                <i class="fa fa-check text-gold"></i> <strong>Bônus Inicial:</strong> 3 Dias VIP para novos cadastros
+                <i class="fa fa-check text-gold"></i> <strong>100% Free-to-Play:</strong> Sem VIP — todos em igualdade!
               </div>
             </div>
 
@@ -700,7 +697,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
         <div class="subpage-glass-box">
           <div class="section-vanguard-header">
             <h3><i class="fa fa-user-plus text-gold"></i> CRIAR <span>NOVA CONTA</span></h3>
-            <p>Cadastre-se agora e receba 3 Dias VIP para acelerar sua jornada!</p>
+            <p>Cadastre-se gratuitamente e jogue 100% Free-to-Play (sem VIP)!</p>
           </div>
 
           <?php if (!empty($reg_error)): ?>
@@ -882,7 +879,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
         $rank_type = isset($_GET['tipo']) ? strtolower(trim($_GET['tipo'])) : 'resets';
         $rank_class = isset($_GET['classe']) ? (int)$_GET['classe'] : -1;
 
-        $where_clauses = ['"AccountID" NOT LIKE \'bot%\''];
+        $where_clauses = ['"AccountID" NOT LIKE \'bot%\'', '"Name" NOT IN (SELECT "Name" FROM data."Character" WHERE "CharacterStatus" >= 8)'];
         if ($rank_class >= 0) {
             switch ($rank_class) {
                 case 0:  $where_clauses[] = '"Class" IN (0, 1, 2, 3)'; break;
@@ -1286,7 +1283,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
                   <i class="fa fa-whatsapp"></i>
                 </div>
                 <h4>WHATSAPP ADMINISTRAÇÃO</h4>
-                <p>Atendimento direto para doações, ativação instantânea de pacotes VIP / WCoins e recuperação de contas.</p>
+                <p>Atendimento direto para suporte, dúvidas sobre o servidor e recuperação de contas.</p>
                 <a href="https://wa.me/" target="_blank" class="btn btn-whatsapp btn-block">
                   <i class="fa fa-whatsapp"></i> FALAR NO WHATSAPP
                 </a>
@@ -1350,7 +1347,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
                   <label class="control-label text-gold">Assunto:</label>
                   <select name="assunto" class="form-control luxury-input" style="height:46px;">
                     <option value="Dúvida Geral">Dúvida Geral do Jogo</option>
-                    <option value="Doação / VIP / WCoins">Doação / VIP / WCoins</option>
+                    <option value="Apoio / WCoins">Apoio ao Servidor / WCoins</option>
                     <option value="Problema Técnico">Problema Técnico / Conexão</option>
                     <option value="Recuperação de Conta">Recuperação de Conta</option>
                     <option value="Denúncia de Jogador">Denúncia de Jogador</option>

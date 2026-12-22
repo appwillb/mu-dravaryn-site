@@ -78,7 +78,7 @@ if (!$admin_authenticated):
       <i class="fa fa-shield"></i>
     </div>
     <h3 style="font-family: var(--font-heading); color: #fff; font-size: 22px; margin: 0 0 10px;">ACESSO RESTRITO • ADMIN</h3>
-    <p style="color: #94a3b8; font-size: 13px; margin-bottom: 25px;">Informe a Senha Mestra de Administrador (<code style="color:#ffd700;">dravaryn2026!</code>) abaixo, ou clique em <strong>ENTRAR</strong> no topo com login <strong style="color:#ffd700;">admin</strong> + a mesma senha.</p>
+    <p style="color: #94a3b8; font-size: 13px; margin-bottom: 25px;">Área exclusiva para a administração do servidor. Informe sua credencial de acesso abaixo.</p>
 
     <?php if (!empty($admin_login_error)): ?>
       <div class="alert alert-danger" style="background: rgba(239,68,68,0.25); border: 1px solid #ef4444; color: #fff; font-size: 13px; padding: 10px 14px; border-radius: 6px; margin-bottom: 20px;">
