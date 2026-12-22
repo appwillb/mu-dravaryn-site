@@ -48,17 +48,45 @@ if ($top_chars_res) {
     }
 }
 
-// Hall of Fame top characters
-$tops_res = @mssql_fetch_row(@mssql_query("SELECT valor1, valor2, valor3, valor4, valor5, valor6, valor7, valor8, valor9, valor10, valor11, valor12, valor13, valor14, valor15, valor16 FROM public.fn_tops()"));
+// Hall of Fame top characters per lineage (excluding bots and GMs)
+$hof_top_by_lineage = [
+    'sm' => 'Em disputa', 'bk' => 'Em disputa', 'elf' => 'Em disputa',
+    'mg' => 'Em disputa', 'dl' => 'Em disputa', 'sum' => 'Em disputa', 'rf' => 'Em disputa'
+];
+$hof_chars_res = @mssql_query("SELECT \"Name\", \"Class\" FROM public.character WHERE \"AccountID\" NOT LIKE 'bot%' AND LOWER(\"AccountID\") <> 'admin' AND \"Name\" NOT IN (SELECT \"Name\" FROM data.\"Character\" WHERE \"CharacterStatus\" >= 8) ORDER BY \"ResetCount\" DESC, \"cLevel\" DESC LIMIT 200");
+if ($hof_chars_res) {
+    while ($hc = @mssql_fetch_assoc($hof_chars_res)) {
+        $cid = (int)$hc['Class'];
+        $cname = trim($hc['Name']);
+        if ($cname === '') continue;
+        if (in_array($cid, [0, 1, 2, 3]) && $hof_top_by_lineage['sm'] === 'Em disputa') $hof_top_by_lineage['sm'] = $cname;
+        elseif (in_array($cid, [4, 5, 6, 7, 16, 17, 18]) && $hof_top_by_lineage['bk'] === 'Em disputa') $hof_top_by_lineage['bk'] = $cname;
+        elseif (in_array($cid, [8, 9, 10, 11, 32, 33, 34]) && $hof_top_by_lineage['elf'] === 'Em disputa') $hof_top_by_lineage['elf'] = $cname;
+        elseif (in_array($cid, [12, 13, 48, 49, 50]) && $hof_top_by_lineage['mg'] === 'Em disputa') $hof_top_by_lineage['mg'] = $cname;
+        elseif (in_array($cid, [64, 65, 66]) && $hof_top_by_lineage['dl'] === 'Em disputa') $hof_top_by_lineage['dl'] = $cname;
+        elseif (in_array($cid, [20, 21, 22, 23, 80, 81, 82]) && $hof_top_by_lineage['sum'] === 'Em disputa') $hof_top_by_lineage['sum'] = $cname;
+        elseif (in_array($cid, [24, 25, 96, 97, 98]) && $hof_top_by_lineage['rf'] === 'Em disputa') $hof_top_by_lineage['rf'] = $cname;
+    }
+}
+$top_guild_name = 'Em disputa';
+$tg_res = @mssql_query("SELECT \"G_Name\" FROM data.\"Guild\" ORDER BY \"G_Score\" DESC LIMIT 1");
+if ($tg_res && ($tg_row = @mssql_fetch_assoc($tg_res)) && !empty($tg_row['G_Name'])) {
+    $top_guild_name = trim($tg_row['G_Name']);
+} else {
+    $tg_res2 = @mssql_query("SELECT \"Name\" FROM guild.\"Guild\" ORDER BY \"Score\" DESC LIMIT 1");
+    if ($tg_res2 && ($tg_row2 = @mssql_fetch_assoc($tg_res2)) && !empty($tg_row2['Name'])) {
+        $top_guild_name = trim($tg_row2['Name']);
+    }
+}
 $hof_list = [
-    ['role' => 'GRAND MASTER', 'name' => !empty($tops_res[0]) ? $tops_res[0] : 'Em disputa', 'img' => 'img/charsm.jpg'],
-    ['role' => 'BLADE MASTER', 'name' => !empty($tops_res[2]) ? $tops_res[2] : 'Em disputa', 'img' => 'img/charbk.jpg'],
-    ['role' => 'HIGH ELF',     'name' => !empty($tops_res[4]) ? $tops_res[4] : 'Em disputa', 'img' => 'img/charelf.jpg'],
-    ['role' => 'DUEL MASTER',  'name' => !empty($tops_res[6]) ? $tops_res[6] : 'Em disputa', 'img' => 'img/charmg.jpg'],
-    ['role' => 'LORD EMPEROR', 'name' => !empty($tops_res[8]) ? $tops_res[8] : 'Em disputa', 'img' => 'img/dl.jpg'],
-    ['role' => 'DIMENSION M.', 'name' => !empty($tops_res[10]) ? $tops_res[10] : 'Em disputa', 'img' => 'img/charbk.jpg'],
-    ['role' => 'FIST MASTER',  'name' => !empty($tops_res[12]) ? $tops_res[12] : 'Em disputa', 'img' => 'img/dl.jpg'],
-    ['role' => 'TOP GUILDA',   'name' => !empty($tops_res[14]) ? $tops_res[14] : 'Em disputa', 'img' => 'img/guild.png'],
+    ['role' => 'GRAND MASTER', 'name' => $hof_top_by_lineage['sm'],  'img' => 'img/charsm.jpg'],
+    ['role' => 'BLADE MASTER', 'name' => $hof_top_by_lineage['bk'],  'img' => 'img/charbk.jpg'],
+    ['role' => 'HIGH ELF',     'name' => $hof_top_by_lineage['elf'], 'img' => 'img/charelf.jpg'],
+    ['role' => 'DUEL MASTER',  'name' => $hof_top_by_lineage['mg'],  'img' => 'img/charmg.jpg'],
+    ['role' => 'LORD EMPEROR', 'name' => $hof_top_by_lineage['dl'],  'img' => 'img/dl.jpg'],
+    ['role' => 'DIMENSION M.', 'name' => $hof_top_by_lineage['sum'], 'img' => 'img/charbk.jpg'],
+    ['role' => 'FIST MASTER',  'name' => $hof_top_by_lineage['rf'],  'img' => 'img/dl.jpg'],
+    ['role' => 'TOP GUILDA',   'name' => $top_guild_name,            'img' => 'img/guild.png'],
 ];
 
 // Active logged user check
