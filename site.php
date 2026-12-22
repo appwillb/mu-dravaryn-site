@@ -129,8 +129,8 @@ $subpage_meta = [
     'info'        => ['short' => 'Informações', 'title' => 'INFORMAÇÕES <span>DO SERVIDOR</span>', 'desc' => 'Configurações oficiais de experiência, taxas, drops, invasões e regras do jogo.'],
     'ranking'     => ['short' => 'Rankings', 'title' => 'RANKINGS <span>OFICIAIS</span>', 'desc' => 'Classificação em tempo real sincronizada diretamente com o banco de dados.'],
     'comandos'    => ['short' => 'Comandos', 'title' => 'COMANDOS <span>IN-GAME</span>', 'desc' => 'Guia completo de todos os comandos disponíveis no servidor MU Dravaryn.'],
-    'contato'     => ['short' => 'Suporte', 'title' => 'SUPORTE & <span>ATENDIMENTO</span>', 'desc' => 'Canais oficiais de atendimento ao jogador: WhatsApp, E-mail e Formulário de Suporte.'],
-    'suporte'     => ['short' => 'Suporte', 'title' => 'SUPORTE & <span>ATENDIMENTO</span>', 'desc' => 'Canais oficiais de atendimento ao jogador: WhatsApp, E-mail e Formulário de Suporte.'],
+    'contato'     => ['short' => 'Suporte', 'title' => 'SUPORTE & <span>ATENDIMENTO</span>', 'desc' => 'Canais oficiais de atendimento ao jogador: E-mail e Formulário de Suporte.'],
+    'suporte'     => ['short' => 'Suporte', 'title' => 'SUPORTE & <span>ATENDIMENTO</span>', 'desc' => 'Canais oficiais de atendimento ao jogador: E-mail e Formulário de Suporte.'],
     'dicas'       => ['short' => 'Dicas', 'title' => 'DICAS PARA <span>INICIANTES</span>', 'desc' => 'Dicas essenciais de evolução rápida, melhores spots e valorização de jóias.'],
     'eventos'     => ['short' => 'Eventos', 'title' => 'HORÁRIOS DOS <span>EVENTOS</span>', 'desc' => 'Cronograma completo dos eventos automáticos, chefes lendários e Castle Siege.'],
     'guilds'      => ['short' => 'Guildas', 'title' => 'GUILDAS & <span>ALIANÇAS</span>', 'desc' => 'As guildas mais poderosas e temidas do continente de Dravaryn.'],
@@ -749,7 +749,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
           <div class="feature-card">
             <div class="feature-icon-box"><i class="fa fa-comments"></i></div>
             <h4>Comunidade & Suporte Ativo</h4>
-            <p>Suporte ágil diretamente pelo site e WhatsApp, equipe dedicada e eventos especiais todos os fins de semana.</p>
+            <p>Suporte ágil diretamente pelo site e e-mail oficial, equipe dedicada e eventos especiais todos os fins de semana.</p>
           </div>
         </div>
       </section>
@@ -1381,26 +1381,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
           </div>
 
           <div class="row" style="margin-top: 30px;">
-            <div class="col-md-6 col-sm-6" style="margin-bottom: 20px;">
-              <div class="support-channel-card">
-                <div class="channel-icon" style="background: rgba(37, 211, 102, 0.15); border-color: rgba(37, 211, 102, 0.4); color: #25d366;">
-                  <i class="fa fa-whatsapp"></i>
-                </div>
-                <h4>WHATSAPP ADMINISTRAÇÃO</h4>
-                <p>Atendimento direto para suporte, dúvidas sobre o servidor e recuperação de contas.</p>
-                <a href="https://wa.me/" target="_blank" class="btn btn-whatsapp btn-block">
-                  <i class="fa fa-whatsapp"></i> FALAR NO WHATSAPP
-                </a>
-              </div>
-            </div>
-
-            <div class="col-md-6 col-sm-6" style="margin-bottom: 20px;">
+            <div class="col-md-8 col-md-offset-2 col-sm-12" style="margin-bottom: 20px;">
               <div class="support-channel-card">
                 <div class="channel-icon" style="background: rgba(212, 175, 55, 0.15); border-color: rgba(212, 175, 55, 0.4); color: var(--gold-light);">
                   <i class="fa fa-envelope-o"></i>
                 </div>
-                <h4>E-MAIL DE CONTATO</h4>
-                <p>Para contatos institucionais, parcerias, denúncias formais e assuntos administrativos.</p>
+                <h4>E-MAIL OFICIAL DE SUPORTE</h4>
+                <p>Atendimento para dúvidas sobre o servidor, recuperação de contas, denúncias e assuntos administrativos.</p>
                 <a href="mailto:suporte@mudravaryn.com.br" class="btn btn-nav-login btn-block" style="text-align:center;justify-content:center;padding:12px;">
                   <i class="fa fa-envelope"></i> suporte@mudravaryn.com.br
                 </a>
