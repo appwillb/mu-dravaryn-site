@@ -259,7 +259,10 @@ if (!$is_embedded) {
       updateMicTrack();
       return true;
     } catch (err) {
-      showError('Permita o uso do microfone no navegador para falar. Você ainda pode ouvir a sala normalmente.');
+      let reason = 'Permita o uso do microfone no ícone de cadeado da barra de endereço.';
+      if (err && err.name === 'NotFoundError') reason = 'Nenhum microfone encontrado neste aparelho.';
+      else if (err && err.name === 'NotAllowedError') reason = 'Permissão do microfone bloqueada no navegador (clique no cadeado ao lado do endereço e permita o Microfone).';
+      showError(reason + ' Você ainda pode ouvir a sala normalmente.');
       return false;
     }
   }
@@ -306,6 +309,8 @@ if (!$is_embedded) {
 
     if (state.localStream) {
       state.localStream.getTracks().forEach(t => pc.addTrack(t, state.localStream));
+    } else if (pc.addTransceiver) {
+      try { pc.addTransceiver('audio', { direction: 'recvonly' }); } catch (e) {}
     }
 
     pc.onicecandidate = e => {
