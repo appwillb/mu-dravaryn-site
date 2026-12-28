@@ -7,6 +7,7 @@ header('Content-Type: text/html; charset=utf-8');
 define('DRAVARYN_PORTAL', true);
 require_once("inclu/config_index.php");
 require_once("inclu/dravaryn_f2p.php");
+require_once("inclu/openmu_status.php");
 
 // Helper function to resolve OpenMU class codes
 function get_mu_class_name($class_id) {
@@ -33,11 +34,16 @@ function get_mu_class_name($class_id) {
     }
 }
 
-// Fetch real OpenMU database stats
-$dados_server = @mssql_fetch_row(mssql_query("SELECT * from public.fn_info()"));
-$server_on    = isset($dados_server[0]) ? (int)$dados_server[0] : 1;
-$acr2         = isset($dados_server[1]) ? (int)$dados_server[1] : 20;
-$acr3         = isset($dados_server[2]) ? (int)$dados_server[2] : 77;
+// Fetch real OpenMU database stats & live API online players
+$dados_server   = @mssql_fetch_row(mssql_query("SELECT * from public.fn_info()"));
+$openmu_status  = openmu_get_status();
+$server_online  = isset($openmu_status['online']) ? (bool)$openmu_status['online'] : true;
+$server_on      = isset($openmu_status['players']) ? (int)$openmu_status['players'] : 0;
+$online_players = isset($openmu_status['players_list']) && is_array($openmu_status['players_list']) ? $openmu_status['players_list'] : [];
+$online_lookup  = openmu_online_lookup($openmu_status);
+$online_details = !empty($online_players) ? openmu_fetch_online_characters_details($online_players) : [];
+$acr2           = isset($dados_server[1]) ? (int)$dados_server[1] : 20;
+$acr3           = isset($dados_server[2]) ? (int)$dados_server[2] : 77;
 
 // Fetch Top 5 characters from PostgreSQL view (excluding bots and GMs)
 $top_chars_res = @mssql_query("SELECT \"Name\", \"cLevel\", \"ResetCount\", \"Class\" FROM public.character WHERE \"AccountID\" NOT LIKE 'bot%' AND \"Name\" NOT IN (SELECT \"Name\" FROM data.\"Character\" WHERE \"CharacterStatus\" >= 8) ORDER BY \"ResetCount\" DESC, \"cLevel\" DESC LIMIT 5");
@@ -430,6 +436,62 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
   </div>
 </div>
 
+<!-- ONLINE PLAYERS MODAL -->
+<div class="modal fade" id="onlinePlayersModal" tabindex="-1" role="dialog" aria-labelledby="onlinePlayersModalLabel">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content modal-glass">
+      <div class="modal-header">
+        <button type="button" class="close text-gold" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title" id="onlinePlayersModalLabel">
+          <i class="fa fa-signal" style="color:#52e591;"></i>
+          JOGADORES ONLINE AGORA (<span style="color:#52e591;"><?=$server_on;?></span>)
+        </h4>
+      </div>
+      <div class="modal-body">
+        <?php if (empty($online_details)): ?>
+          <p style="text-align:center;color:#94a3b8;padding:18px 0;margin:0;">
+            <?php if ($server_online): ?>
+              Nenhum jogador conectado no momento. Seja o primeiro a entrar em Dravaryn!
+            <?php else: ?>
+              Servidor temporariamente offline ou em manutenção.
+            <?php endif; ?>
+          </p>
+        <?php else: ?>
+          <div class="table-responsive" style="margin:0;">
+            <table class="vanguard-table" style="margin:0;">
+              <thead>
+                <tr>
+                  <th>PERSONAGEM</th>
+                  <th>CLASSE</th>
+                  <th style="text-align:center;">NÍVEL</th>
+                  <th style="text-align:center;">RESETS</th>
+                </tr>
+              </thead>
+              <tbody>
+                <?php foreach ($online_details as $op): ?>
+                  <tr>
+                    <td>
+                      <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#52e591;box-shadow:0 0 6px #52e591;margin-right:8px;"></span>
+                      <strong style="color:#fff;"><?=htmlspecialchars($op['Name'], ENT_QUOTES, 'UTF-8');?></strong>
+                    </td>
+                    <td><span class="class-badge"><?=get_mu_class_name($op['Class']);?></span></td>
+                    <td style="text-align:center;font-weight:700;color:var(--gold-light);"><?=(int)$op['cLevel'];?></td>
+                    <td style="text-align:center;font-weight:800;color:#52e591;"><?=(int)$op['ResetCount'];?></td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+        <?php endif; ?>
+      </div>
+      <div class="modal-footer" style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;color:#94a3b8;"><i class="fa fa-refresh text-gold"></i> Sincronizado em tempo real com OpenMU</span>
+        <button type="button" class="btn btn-nav-login" data-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <?php if ($page == 'home'): ?>
 
 <!-- MONUMENTAL HERO SHOWCASE (VANGUARD ARTWORK) -->
@@ -491,8 +553,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
     <!-- Docked Tactical HUD Bar -->
     <div class="tactical-hud-dock">
       <div class="hud-item">
-        <span class="pulse-dot"></span>
-        <span>SERVIDOR: <strong class="text-green">ONLINE</strong></span>
+        <span class="pulse-dot" style="<?=$server_online ? '' : 'background:#ef4444;box-shadow:0 0 8px #ef4444;animation:none;';?>"></span>
+        <span>SERVIDOR: <strong class="<?=$server_online ? 'text-green' : 'text-danger';?>"><?=$server_online ? 'ONLINE' : 'OFFLINE';?></strong></span>
       </div>
       <div class="hud-item">
         <i class="fa fa-users"></i>
@@ -502,9 +564,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
         <i class="fa fa-shield"></i>
         <span><strong><?=$acr3;?></strong> Heróis</span>
       </div>
-      <div class="hud-item">
+      <div class="hud-item" style="cursor:pointer;" data-toggle="modal" data-target="#onlinePlayersModal" title="Clique para ver quem está online agora">
         <i class="fa fa-signal"></i>
-        <span><strong class="text-green"><?=$server_on;?></strong> Jogador Online</span>
+        <span><strong class="text-green"><?=$server_on;?></strong> <?=$server_on === 1 ? 'Jogador Online' : 'Jogadores Online';?></span>
       </div>
       <div class="hud-item">
         <i class="fa fa-bolt"></i>
@@ -690,7 +752,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
                           <?php endif; ?>
                         </td>
                         <td>
-                          <strong style="color:#fff;font-size:15px;"><?=$c['Name'];?></strong>
+                          <strong style="color:#fff;font-size:15px;"><?=htmlspecialchars($c['Name'], ENT_QUOTES, 'UTF-8');?></strong>
+                          <?php if (isset($online_lookup[strtolower(trim($c['Name']))])): ?>
+                            <span style="display:inline-block;margin-left:6px;padding:1px 6px;font-size:10px;font-weight:800;border-radius:10px;background:rgba(82,229,145,0.18);color:#52e591;border:1px solid rgba(82,229,145,0.45);vertical-align:middle;">ON</span>
+                          <?php endif; ?>
                         </td>
                         <td>
                           <span class="class-badge"><?=$class_name;?></span>
@@ -1134,7 +1199,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
                       <?php endif; ?>
                     </td>
                     <td>
-                      <strong style="color:#fff;font-size:15px;"><?=$row['Name'];?></strong>
+                      <strong style="color:#fff;font-size:15px;"><?=htmlspecialchars($row['Name'], ENT_QUOTES, 'UTF-8');?></strong>
+                      <?php if (isset($online_lookup[strtolower(trim($row['Name']))])): ?>
+                        <span style="display:inline-block;margin-left:6px;padding:1px 6px;font-size:10px;font-weight:800;border-radius:10px;background:rgba(82,229,145,0.18);color:#52e591;border:1px solid rgba(82,229,145,0.45);vertical-align:middle;">ON</span>
+                      <?php endif; ?>
                     </td>
                     <td>
                       <span class="class-badge"><?=$c_name;?></span>
