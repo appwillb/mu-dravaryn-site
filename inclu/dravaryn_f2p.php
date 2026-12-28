@@ -29,6 +29,8 @@ if (!defined('DRAVARYN_F2P_LOADED')) {
         @mssql_query("CREATE TABLE IF NOT EXISTS public.dravaryn_supporters (id SERIAL PRIMARY KEY, player_name VARCHAR(64) NOT NULL, tier_badge VARCHAR(64) DEFAULT 'Apoiador Oficial', message VARCHAR(180) DEFAULT '', created_at TIMESTAMP DEFAULT NOW())");
         @mssql_query("CREATE TABLE IF NOT EXISTS public.dravaryn_daily_rewards (account_id VARCHAR(64) PRIMARY KEY, last_claim_date DATE NOT NULL, streak INT DEFAULT 1, total_claims INT DEFAULT 1)");
         @mssql_query("CREATE TABLE IF NOT EXISTS public.dravaryn_milestone_claims (account_id VARCHAR(64) NOT NULL, milestone_key VARCHAR(64) NOT NULL, claimed_at TIMESTAMP DEFAULT NOW(), PRIMARY KEY (account_id, milestone_key))");
+        @mssql_query("CREATE TABLE IF NOT EXISTS public.dravaryn_mission_claims (account_id VARCHAR(64) NOT NULL, mission_key VARCHAR(64) NOT NULL, period_key VARCHAR(20) NOT NULL, claimed_at TIMESTAMP DEFAULT NOW(), PRIMARY KEY (account_id, mission_key, period_key))");
+        @mssql_query("CREATE TABLE IF NOT EXISTS public.dravaryn_market_listings (id SERIAL PRIMARY KEY, account_id VARCHAR(64) NOT NULL, seller_login VARCHAR(64) NOT NULL, char_name VARCHAR(64) NOT NULL, listing_type VARCHAR(16) NOT NULL DEFAULT 'VENDA', category VARCHAR(32) NOT NULL DEFAULT 'Itens', item_name VARCHAR(120) NOT NULL, price_text VARCHAR(80) NOT NULL, notes VARCHAR(250) DEFAULT '', status VARCHAR(16) NOT NULL DEFAULT 'OPEN', created_at TIMESTAMP DEFAULT NOW())");
 
         $defaults = [
             'monthly_raised'    => '90.00',
@@ -220,6 +222,24 @@ if (!defined('DRAVARYN_F2P_LOADED')) {
 
     function dravaryn_get_milestones() {
         return [
+            'lvl_100' => [
+                'title'     => 'Iniciante de Devias (Nível 100)',
+                'desc'      => 'Atinja o Nível 100 — excelente marco inicial para poções e equipamentos!',
+                'type'      => 'level',
+                'req'       => 100,
+                'reward_wc' => 60,
+                'reward_gp' => 25,
+                'icon'      => 'fa-compass',
+            ],
+            'lvl_150' => [
+                'title'     => 'Explorador de Lost Tower (Nível 150)',
+                'desc'      => 'Atinja o Nível 150 e prepare-se para a 2ª classe!',
+                'type'      => 'level',
+                'req'       => 150,
+                'reward_wc' => 90,
+                'reward_gp' => 35,
+                'icon'      => 'fa-shield',
+            ],
             'lvl_200' => [
                 'title'     => 'Desbravador (Nível 200)',
                 'desc'      => 'Atinja o Nível 200 com qualquer personagem da conta.',
@@ -229,6 +249,15 @@ if (!defined('DRAVARYN_F2P_LOADED')) {
                 'reward_gp' => 50,
                 'icon'      => 'fa-star-half-o',
             ],
+            'lvl_250' => [
+                'title'     => 'Guardião de Atlans (Nível 250)',
+                'desc'      => 'Atinja o Nível 250 com qualquer personagem da conta.',
+                'type'      => 'level',
+                'req'       => 250,
+                'reward_wc' => 200,
+                'reward_gp' => 65,
+                'icon'      => 'fa-bolt',
+            ],
             'lvl_400' => [
                 'title'     => 'Lenda Máxima (Nível 400)',
                 'desc'      => 'Alcance o Nível 400 com qualquer personagem da conta.',
@@ -237,6 +266,15 @@ if (!defined('DRAVARYN_F2P_LOADED')) {
                 'reward_wc' => 300,
                 'reward_gp' => 100,
                 'icon'      => 'fa-star',
+            ],
+            'rst_1' => [
+                'title'     => 'Primeiro Reset!',
+                'desc'      => 'Conclua seu 1º Reset e prove seu valor no continente de Dravaryn!',
+                'type'      => 'resets',
+                'req'       => 1,
+                'reward_wc' => 200,
+                'reward_gp' => 75,
+                'icon'      => 'fa-fire',
             ],
             'rst_5' => [
                 'title'     => 'Veterano I (5 Resets)',
@@ -282,6 +320,43 @@ if (!defined('DRAVARYN_F2P_LOADED')) {
                 'reward_wc' => 5000,
                 'reward_gp' => 1000,
                 'icon'      => 'fa-diamond',
+            ],
+        ];
+    }
+
+    function dravaryn_get_missions() {
+        return [
+            'daily_checkin' => [
+                'scope'     => 'daily',
+                'title'     => 'Presença Diária',
+                'desc'      => 'Realize o Check-in Diário hoje (requer 1 personagem Lv 50+).',
+                'reward_wc' => 15,
+                'reward_gp' => 10,
+                'icon'      => 'fa-calendar-check-o',
+            ],
+            'daily_hero_150' => [
+                'scope'     => 'daily',
+                'title'     => 'Treino de Guerra (Lv 150+)',
+                'desc'      => 'Tenha ao menos 1 personagem no Nível 150+ ou 1+ Reset ativo na conta.',
+                'reward_wc' => 20,
+                'reward_gp' => 10,
+                'icon'      => 'fa-crosshairs',
+            ],
+            'weekly_veteran' => [
+                'scope'     => 'weekly',
+                'title'     => 'Bônus Semanal de Evolução',
+                'desc'      => 'Atinja Nível 250+ ou 1+ Reset com qualquer herói nesta semana.',
+                'reward_wc' => 80,
+                'reward_gp' => 30,
+                'icon'      => 'fa-shield',
+            ],
+            'weekly_market' => [
+                'scope'     => 'weekly',
+                'title'     => 'Mercador da Semana',
+                'desc'      => 'Publique ao menos 1 anúncio ativo no Mercado da Comunidade nesta semana.',
+                'reward_wc' => 50,
+                'reward_gp' => 20,
+                'icon'      => 'fa-handshake-o',
             ],
         ];
     }
