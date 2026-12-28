@@ -62,8 +62,7 @@ if (!function_exists('openmu_get_status')) {
             return $request_cache;
         }
 
-        $headers = "Accept: application/json\r\n"
-                 . "Authorization: Bearer " . $api_key . "\r\n"
+        $headers = "Authorization: Bearer " . $api_key . "\r\n"
                  . "User-Agent: MuDravarynSite/1.0\r\n";
 
         $ctx = stream_context_create([
@@ -85,6 +84,9 @@ if (!function_exists('openmu_get_status')) {
 
         if ($response !== false && $http_code === 200) {
             $json = @json_decode($response, true);
+            if (is_string($json)) {
+                $json = @json_decode($json, true);
+            }
             if (is_array($json) && (isset($json['state']) || isset($json['players']))) {
                 $state = isset($json['state']) ? (string)$json['state'] : 'Offline';
                 $players_list = [];
