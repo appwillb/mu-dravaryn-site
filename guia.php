@@ -176,6 +176,12 @@ if (!defined('DRAVARYN_PORTAL')) {
             </thead>
             <tbody>
               <tr>
+                <td><strong style="color:#ffd700;">Equipamentos Intermediários (+4 Zen)</strong></td>
+                <td>Sets <strong>Plate +4</strong> (DK), <strong>Legendary +4</strong> (DW), escudos <strong>Tower / Dragon / Legendary / Elemental +4</strong>, <strong>Crystal Morning Star +4</strong>, <strong>Legendary Staff +4</strong></td>
+                <td><strong>Alex</strong> (Lorencia) · <strong>Zienna</strong> (Devias) · <strong>Eo</strong> (Noria: Spirit &amp; Guardian)</td>
+                <td style="text-align:center;color:#52e591;font-weight:800;">NPC (Zen)</td>
+              </tr>
+              <tr>
                 <td><strong style="color:#fff;">Zen</strong></td>
                 <td>Moedas de Zen</td>
                 <td>Todos os mapas</td>

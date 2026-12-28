@@ -236,7 +236,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
   <title>MU Dravaryn - Season 6 Episode 3 • Portal Oficial</title>
 
   <meta name="title" content="MU Dravaryn - Season 6 Episode 3 Medium-Slow"/>
-  <meta name="description" content="O maior e mais épico servidor de MU Online Season 6 do Brasil. 50x EXP, 30x Master, 20% Drop. Castle Siege semanal e economia 100% valorizada!"/>
+  <meta name="description" content="O maior e mais épico servidor de MU Online Season 6 do Brasil. 50x EXP, 30x Master, 40% Drop, 0,5% Jóias, Buff da Elfa até Lv 400 e Poções stack 255!"/>
   <meta name="keywords" content="mu, mu online, mu dravaryn, season 6, season 6 medium, mmorpg, brasil"/>
 
   <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
@@ -578,7 +578,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
       </div>
       <div class="hud-item">
         <i class="fa fa-diamond"></i>
-        <span><strong>20%</strong> Drop</span>
+        <span><strong>40%</strong> Drop (0,5% Jóias)</span>
       </div>
       <div class="hud-item">
         <i class="fa fa-fort-awesome"></i>
