@@ -175,7 +175,7 @@ if (!function_exists('openmu_fetch_online_characters_details')) {
         $by_name = [];
         if (function_exists('mssql_query')) {
             $in_sql = implode(',', $escaped);
-            $sql = 'SELECT "Name", "cLevel", "ResetCount", "Class", COALESCE("MasterResets", 0) AS mresets '
+            $sql = 'SELECT "Name", "cLevel", "ResetCount", "Class" '
                  . 'FROM public.character WHERE "Name" IN (' . $in_sql . ')';
             $res = @mssql_query($sql);
             if ($res) {
@@ -186,7 +186,7 @@ if (!function_exists('openmu_fetch_online_characters_details')) {
                         'cLevel'     => isset($row['cLevel']) ? (int)$row['cLevel'] : 1,
                         'ResetCount' => isset($row['ResetCount']) ? (int)$row['ResetCount'] : 0,
                         'Class'      => isset($row['Class']) ? (int)$row['Class'] : 0,
-                        'mresets'    => isset($row['mresets']) ? (int)$row['mresets'] : 0,
+                        'mresets'    => 0,
                     ];
                 }
             }
