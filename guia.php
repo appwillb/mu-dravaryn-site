@@ -144,6 +144,69 @@ if (!defined('DRAVARYN_PORTAL')) {
                 <td style="text-align:center;color:#38bdf8;font-weight:700;">Pool 40%</td>
               </tr>
               <tr>
+                <td><strong style="color:#ffd700;">Orb of Fire Slash (MG)</strong></td>
+                <td><span class="class-badge">MG / DM</span></td>
+                <td>Marce (Elbeland 37, 218)</td>
+                <td>Lost Tower / Atlans / Tarkan (Mobs Lv 45–85)</td>
+                <td style="text-align:center;color:#52e591;font-weight:800;">1,5%</td>
+              </tr>
+              <tr>
+                <td><strong style="color:#ffd700;">Scroll of FireBurst (DL)</strong></td>
+                <td><span class="class-badge">DL / LE</span></td>
+                <td>Pasi (Lorencia 118, 113) • Marce (Elbeland 37, 218)</td>
+                <td>Lost Tower / Atlans / Tarkan (Mobs Lv 45–85)</td>
+                <td style="text-align:center;color:#52e591;font-weight:800;">1,5%</td>
+              </tr>
+              <tr>
+                <td><strong style="color:#fff;">Scroll of Critical Damage (DL)</strong></td>
+                <td><span class="class-badge">DL / LE</span></td>
+                <td>Marce (Elbeland 37, 218)</td>
+                <td>Lost Tower / Atlans / Tarkan (Mobs Lv 45–85)</td>
+                <td style="text-align:center;color:#52e591;font-weight:800;">1,5%</td>
+              </tr>
+              <tr>
+                <td><strong style="color:#fff;">Scroll of Electric Spark (DL)</strong></td>
+                <td><span class="class-badge">DL / LE</span></td>
+                <td>Marce (Elbeland 37, 218)</td>
+                <td>Tarkan / Icarus (pool geral 40%)</td>
+                <td style="text-align:center;color:#38bdf8;font-weight:700;">Pool 40%</td>
+              </tr>
+              <tr>
+                <td><strong style="color:#ffd700;">Drain Life / Sleep / Chain Lightning / Damage Reflection (SUM)</strong></td>
+                <td><span class="class-badge">SUM / BS</span></td>
+                <td>Marce (Elbeland 37, 218)</td>
+                <td>Lost Tower / Atlans / Tarkan (Mobs Lv 45–85)</td>
+                <td style="text-align:center;color:#52e591;font-weight:800;">1,5%</td>
+              </tr>
+              <tr>
+                <td><strong style="color:#fff;">Book of Sahamutt / Book of Neil (SUM)</strong></td>
+                <td><span class="class-badge">SUM / BS</span></td>
+                <td>Marce (Elbeland 37, 218)</td>
+                <td>Lost Tower / Atlans / Tarkan (Mobs Lv 45–85)</td>
+                <td style="text-align:center;color:#52e591;font-weight:800;">1,5%</td>
+              </tr>
+              <tr>
+                <td><strong style="color:#fff;">Lightning Shock (Red Storm) / Berserker (SUM)</strong></td>
+                <td><span class="class-badge">SUM / BS</span></td>
+                <td>Marce (Elbeland 37, 218)</td>
+                <td>Tarkan / Icarus (pool geral 40%)</td>
+                <td style="text-align:center;color:#38bdf8;font-weight:700;">Pool 40%</td>
+              </tr>
+              <tr>
+                <td><strong style="color:#ffd700;">Chain Drive / Increase Block (RF)</strong></td>
+                <td><span class="class-badge">RF / FM</span></td>
+                <td>Marce (Elbeland 37, 218)</td>
+                <td>Lost Tower / Atlans / Tarkan (Mobs Lv 45–85)</td>
+                <td style="text-align:center;color:#52e591;font-weight:800;">1,5%</td>
+              </tr>
+              <tr>
+                <td><strong style="color:#fff;">Dragon Roar / Increase Health (RF)</strong></td>
+                <td><span class="class-badge">RF / FM</span></td>
+                <td>Marce (Elbeland 37, 218)</td>
+                <td>Tarkan / Icarus (pool geral 40%)</td>
+                <td style="text-align:center;color:#38bdf8;font-weight:700;">Pool 40%</td>
+              </tr>
+              <tr>
                 <td><strong style="color:#fff;">Magias Básicas (Fire Ball, Poison, Healing, etc.)</strong></td>
                 <td><span class="class-badge">Todas</span></td>
                 <td>Pasi (Lorencia) · Elf Lala (Noria) · Marce (Elbeland)</td>
@@ -151,10 +214,10 @@ if (!defined('DRAVARYN_PORTAL')) {
                 <td style="text-align:center;color:#52e591;font-weight:700;">NPC</td>
               </tr>
               <tr>
-                <td><strong style="color:#94a3b8;">Magias Avançadas (Nova, Fire Scream, Summon)</strong></td>
+                <td><strong style="color:#94a3b8;">Magias Avançadas (Nova, Fire Scream, Chaotic Diseier, Gigantic Storm, Flame Strike, Dark Side, Dragon Slasher, Ignore Defense, Weakness, Innovation)</strong></td>
                 <td><span class="class-badge">Avançadas</span></td>
                 <td>Exclusivo de farm (Drop!)</td>
-                <td>Icarus, Kanturu, Karutan, Swamp (Lv 98+)</td>
+                <td>Icarus, Kanturu, Karutan, Swamp (Lv 93+)</td>
                 <td style="text-align:center;color:#fbbf24;font-weight:700;">Farm</td>
               </tr>
             </tbody>
@@ -176,9 +239,9 @@ if (!defined('DRAVARYN_PORTAL')) {
             </thead>
             <tbody>
               <tr>
-                <td><strong style="color:#ffd700;">Equipamentos Intermediários (+4 Zen)</strong></td>
-                <td>Sets <strong>Plate +4</strong> (DK), <strong>Legendary +4</strong> (DW), escudos <strong>Tower / Dragon / Legendary / Elemental +4</strong>, <strong>Crystal Morning Star +4</strong>, <strong>Legendary Staff +4</strong></td>
-                <td><strong>Alex</strong> (Lorencia) · <strong>Zienna</strong> (Devias) · <strong>Eo</strong> (Noria: Spirit &amp; Guardian)</td>
+                <td><strong style="color:#ffd700;">Equipamentos Intermediários (+4 Zen — Todas as 7 Classes)</strong></td>
+                <td><strong>DK:</strong> Plate +4, Tower/Dragon Shield +4, Crystal Morning Star +4 · <strong>DW:</strong> Legendary +4, Legendary Staff +4, Legendary/Elemental Shield +4 · <strong>Elf:</strong> Guardian +4 · <strong>MG:</strong> Storm Crow +4, Rune/Thunder Blade +4 · <strong>DL:</strong> Light Plate +4, Battle/Master Scepter +4 · <strong>SUM:</strong> Red Wing +4, Red Wing Stick +4 · <strong>RF:</strong> Sacred +4, Sacred Glove +4</td>
+                <td><strong>Alex</strong> (Lorencia 62,130) · <strong>Zienna</strong> (Devias) · <strong>Eo</strong> (Noria 195,124) · <strong>Marce</strong> (Elbeland 37,218) · <strong>Silvia</strong> (Elbeland 44,229) · <strong>Rhea</strong> (Elbeland 29,237)</td>
                 <td style="text-align:center;color:#52e591;font-weight:800;">NPC (Zen)</td>
               </tr>
               <tr>
@@ -206,8 +269,8 @@ if (!defined('DRAVARYN_PORTAL')) {
                 <td style="text-align:center;color:#38bdf8;font-weight:800;">0,1%</td>
               </tr>
               <tr>
-                <td><strong style="color:#52e591;">Magias Essenciais</strong></td>
-                <td>Evil Spirit, Hellfire, Aqua Beam, Twisting Slash, Penetration, Death Stab</td>
+                <td><strong style="color:#52e591;">Magias Essenciais (17 skills — 7 classes)</strong></td>
+                <td>Evil Spirit, Hellfire, Aqua Beam, Twisting Slash, Penetration, Death Stab, Fire Slash, FireBurst, Critical Damage, Drain Life, Sleep, Chain Lightning, Damage Reflection, Sahamutt, Neil, Chain Drive, Increase Block</td>
                 <td>Mobs Lv 45–85 (Lost Tower 1–7, Atlans, Tarkan)</td>
                 <td style="text-align:center;color:#52e591;font-weight:800;">1,5%</td>
               </tr>
