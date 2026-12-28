@@ -178,6 +178,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['panel_action'])) {
                 }
             }
         }
+    } elseif ($action === 'claim_mission') {
+        $ms_key = isset($_POST['mission_key']) ? trim($_POST['mission_key']) : '';
+        $missions_map = dravaryn_get_missions();
+        if (!isset($missions_map[$ms_key])) {
+            $feedback_msg = "Missão inválida.";
+            $feedback_type = "danger";
+        } else {
+            $ms_item = $missions_map[$ms_key];
+            $period_key = ($ms_item['scope'] === 'weekly') ? date('o-\WW') : date('Y-m-d');
+            $safe_acc_id = dravaryn_sql_esc($acc_id);
+            $safe_mskey  = dravaryn_sql_esc($ms_key);
+            $safe_pkey   = dravaryn_sql_esc($period_key);
+
+            $chk_m = @mssql_query("SELECT mission_key FROM public.dravaryn_mission_claims WHERE account_id = '$safe_acc_id' AND mission_key = '$safe_mskey' AND period_key = '$safe_pkey'");
+            if ($chk_m && @mssql_fetch_assoc($chk_m)) {
+                $feedback_msg = "Você já resgatou esta missão neste período!";
+                $feedback_type = "warning";
+            } else {
+                $eligible = false;
+                if ($ms_key === 'daily_checkin') {
+                    $q = @mssql_query("SELECT last_claim_date FROM public.dravaryn_daily_rewards WHERE account_id = '$safe_acc_id'");
+                    $r = $q ? @mssql_fetch_assoc($q) : null;
+                    $eligible = ($r && substr((string)$r['last_claim_date'], 0, 10) === date('Y-m-d'));
+                } elseif ($ms_key === 'daily_hero_150') {
+                    $q = @mssql_query("SELECT COUNT(*) as total FROM data.\"Character\" c LEFT JOIN data.\"StatAttribute\" sa_lvl ON c.\"Id\" = sa_lvl.\"CharacterId\" AND sa_lvl.\"DefinitionId\" = '560931ad-0901-4342-b7f4-fd2e2fcc0563' LEFT JOIN data.\"StatAttribute\" sa_rst ON c.\"Id\" = sa_rst.\"CharacterId\" AND sa_rst.\"DefinitionId\" = '89a891a7-f9f9-4ab5-af36-12056e53a5f7' WHERE c.\"AccountId\" = '$safe_acc_id' AND (COALESCE(sa_lvl.\"Value\"::integer, 1) >= 150 OR COALESCE(sa_rst.\"Value\"::integer, c.\"Resets\", 0) >= 1)");
+                    $r = $q ? @mssql_fetch_assoc($q) : null;
+                    $eligible = ($r && (int)$r['total'] > 0);
+                } elseif ($ms_key === 'weekly_veteran') {
+                    $q = @mssql_query("SELECT COUNT(*) as total FROM data.\"Character\" c LEFT JOIN data.\"StatAttribute\" sa_lvl ON c.\"Id\" = sa_lvl.\"CharacterId\" AND sa_lvl.\"DefinitionId\" = '560931ad-0901-4342-b7f4-fd2e2fcc0563' LEFT JOIN data.\"StatAttribute\" sa_rst ON c.\"Id\" = sa_rst.\"CharacterId\" AND sa_rst.\"DefinitionId\" = '89a891a7-f9f9-4ab5-af36-12056e53a5f7' WHERE c.\"AccountId\" = '$safe_acc_id' AND (COALESCE(sa_lvl.\"Value\"::integer, 1) >= 250 OR COALESCE(sa_rst.\"Value\"::integer, c.\"Resets\", 0) >= 1)");
+                    $r = $q ? @mssql_fetch_assoc($q) : null;
+                    $eligible = ($r && (int)$r['total'] > 0);
+                } elseif ($ms_key === 'weekly_market') {
+                    $q = @mssql_query("SELECT COUNT(*) as total FROM public.dravaryn_market_listings WHERE account_id = '$safe_acc_id' AND created_at >= date_trunc('week', NOW())");
+                    $r = $q ? @mssql_fetch_assoc($q) : null;
+                    $eligible = ($r && (int)$r['total'] > 0);
+                }
+
+                if (!$eligible) {
+                    $feedback_msg = "Complete o objetivo da missão <strong>{$ms_item['title']}</strong> antes de resgatar!";
+                    $feedback_type = "warning";
+                } else {
+                    $rw_wc = (int)$ms_item['reward_wc'];
+                    $rw_gp = (int)$ms_item['reward_gp'];
+                    @mssql_query("INSERT INTO public.dravaryn_mission_claims (account_id, mission_key, period_key) VALUES ('$safe_acc_id', '$safe_mskey', '$safe_pkey') ON CONFLICT DO NOTHING");
+                    @mssql_query("UPDATE data.\"Account\" SET \"WCoinC\" = COALESCE(\"WCoinC\", 0) + $rw_wc, \"GoblinPoints\" = COALESCE(\"GoblinPoints\", 0) + $rw_gp WHERE \"Id\" = '$safe_acc_id'");
+                    $wcoinc += $rw_wc;
+                    $gp += $rw_gp;
+
+                    $feedback_msg = "Missão concluída: <strong>{$ms_item['title']}</strong>! Você ganhou <strong>+$rw_wc WCoins</strong> e <strong>+$rw_gp Goblin Points</strong>!";
+                    $feedback_type = "success";
+                }
+            }
+        }
     } elseif ($action === 'change_pwd') {
         $old_pwd = isset($_POST['old_pwd']) ? trim($_POST['old_pwd']) : '';
         $new_pwd = isset($_POST['new_pwd']) ? trim($_POST['new_pwd']) : '';
@@ -215,16 +268,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['panel_action'])) {
         $level   = (isset($char_row['clevel']) && (int)$char_row['clevel'] > 0) ? (int)$char_row['clevel'] : (int)(1 + min(399, floor(pow($exp / 250000.0, 0.4))));
 
         if ($action === 'reset_char') {
-            $req_level = $is_vip ? 300 : 350;
-            $pts_reward = $is_vip ? 450 : 350;
+            $req_level = 400;
+            $current_resets = (int)$char_row['Resets'];
+            $new_resets = $current_resets + 1;
+            $pts_reward = 1500 * $new_resets;
 
             if ($level < $req_level) {
-                $feedback_msg = "Nível insuficiente! Você precisa de Nível $req_level para resetar. Nível atual: $level.";
+                $feedback_msg = "Nível insuficiente! O reset oficial é realizado no <strong>Nível 400</strong> (mesma regra do NPC in-game). Nível atual: $level.";
                 $feedback_type = "warning";
             } else {
                 @mssql_query("UPDATE data.\"Character\" 
-                    SET \"Resets\" = COALESCE(\"Resets\", 0) + 1,
-                        \"LevelUpPoints\" = COALESCE(\"LevelUpPoints\", 0) + $pts_reward,
+                    SET \"Resets\" = $new_resets,
+                        \"LevelUpPoints\" = $pts_reward,
                         \"Experience\" = 0,
                         \"PositionX\" = 125,
                         \"PositionY\" = 125,
@@ -232,15 +287,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['panel_action'])) {
                     WHERE \"Id\" = '$char_id'");
                 
                 // Update StatAttribute level and resets if tracked
-                @mssql_query("UPDATE data.\"StatAttribute\" SET \"Value\" = \"Value\" + 1 WHERE \"DefinitionId\" = '89a891a7-f9f9-4ab5-af36-12056e53a5f7' AND \"CharacterId\" = '$char_id'");
-                @mssql_query("UPDATE data.\"StatAttribute\" SET \"Value\" = 1 WHERE \"DefinitionId\" = '560931ad-0901-4342-b7f4-fd2e2fcc0563' AND \"CharacterId\" = '$char_id'");
+                @mssql_query("UPDATE data.\"StatAttribute\" SET \"Value\" = $new_resets WHERE \"DefinitionId\" = '89a891a7-f9f9-4ab5-af36-12056e53a5f7' AND \"CharacterId\" = '$char_id'");
+                @mssql_query("UPDATE data.\"StatAttribute\" SET \"Value\" = 10 WHERE \"DefinitionId\" = '560931ad-0901-4342-b7f4-fd2e2fcc0563' AND \"CharacterId\" = '$char_id'");
 
                 // Free-to-Play Reward per Reset: +25 WCoins & +10 Goblin Points
                 @mssql_query("UPDATE data.\"Account\" SET \"WCoinC\" = COALESCE(\"WCoinC\", 0) + 25, \"GoblinPoints\" = COALESCE(\"GoblinPoints\", 0) + 10 WHERE \"Id\" = '$acc_id'");
                 $wcoinc += 25;
                 $gp += 10;
 
-                $feedback_msg = "Parabéns! O personagem <strong>$char_name</strong> foi resetado com sucesso! Ganhou <strong>+$pts_reward pontos</strong>, <strong>+25 WCoins</strong> e <strong>+10 Goblin Points</strong>!";
+                $feedback_msg = "Parabéns! O personagem <strong>$char_name</strong> foi resetado (Reset #$new_resets, volta ao Lv 10)! Pontos definidos para <strong>" . number_format($pts_reward, 0, ',', '.') . " pts</strong> (1.500 × $new_resets), <strong>+25 WCoins</strong> e <strong>+10 Goblin Points</strong>!";
                 $feedback_type = "success";
             }
         } elseif ($action === 'master_reset') {
@@ -383,6 +438,24 @@ if ($mc_q) {
     }
 }
 $f2p_milestones = dravaryn_get_milestones();
+$total_milestones_wc = 0;
+foreach ($f2p_milestones as $mi_tmp) {
+    $total_milestones_wc += (int)$mi_tmp['reward_wc'];
+}
+
+$f2p_missions = dravaryn_get_missions();
+$mission_today_key = date('Y-m-d');
+$mission_week_key  = date('o-\WW');
+$claimed_missions = [];
+$msq = @mssql_query("SELECT mission_key, period_key FROM public.dravaryn_mission_claims WHERE account_id = '$safe_acc_id_view' AND period_key IN ('$mission_today_key', '$mission_week_key')");
+if ($msq) {
+    while ($msr = @mssql_fetch_assoc($msq)) {
+        $claimed_missions[$msr['mission_key'] . '|' . $msr['period_key']] = true;
+    }
+}
+$mkt_week_q = @mssql_query("SELECT COUNT(*) as total FROM public.dravaryn_market_listings WHERE account_id = '$safe_acc_id_view' AND created_at >= date_trunc('week', NOW())");
+$mkt_week_r = $mkt_week_q ? @mssql_fetch_assoc($mkt_week_q) : null;
+$has_weekly_market_post = ($mkt_week_r && (int)$mkt_week_r['total'] > 0);
 ?>
 
 <!-- REGISTRATION SUCCESS ALERT -->
@@ -512,9 +585,57 @@ $f2p_milestones = dravaryn_get_milestones();
         </div>
     </div>
 
+    <!-- GRADE DE MISSÕES DIÁRIAS & SEMANAIS -->
+    <div style="font-size:13px; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.6px; margin:4px 0 12px;">
+        <i class="fa fa-tasks"></i> MISSÕES DIÁRIAS &amp; SEMANAIS (BÔNUS RECORRENTES EM WCOINS &amp; GP)
+    </div>
+    <div class="row" style="margin-bottom:20px;">
+        <?php foreach ($f2p_missions as $ms_key => $ms_item):
+            $pkey = ($ms_item['scope'] === 'weekly') ? $mission_week_key : $mission_today_key;
+            $ms_claimed = isset($claimed_missions[$ms_key . '|' . $pkey]);
+            $ms_ready = false;
+            if ($ms_key === 'daily_checkin') $ms_ready = $daily_claimed_today;
+            elseif ($ms_key === 'daily_hero_150') $ms_ready = ($max_char_level_acc >= 150 || $total_resets_acc >= 1);
+            elseif ($ms_key === 'weekly_veteran') $ms_ready = ($max_char_level_acc >= 250 || $total_resets_acc >= 1);
+            elseif ($ms_key === 'weekly_market') $ms_ready = $has_weekly_market_post;
+            $scope_label = ($ms_item['scope'] === 'weekly') ? 'SEMANAL' : 'DIÁRIA';
+            $scope_color = ($ms_item['scope'] === 'weekly') ? '#ffd700' : '#38bdf8';
+        ?>
+        <div class="col-md-3 col-sm-6" style="margin-bottom:12px;">
+            <div style="background:rgba(0,0,0,0.34); border:1px solid <?=$ms_claimed ? 'rgba(82,229,145,0.45)' : ($ms_ready ? 'rgba(212,175,55,0.75)' : 'rgba(255,255,255,0.1)');?>; border-radius:8px; padding:12px; height:100%; display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                        <span style="font-size:10px; font-weight:800; color:<?=$scope_color;?>; border:1px solid <?=$scope_color;?>; padding:1px 6px; border-radius:10px;"><?=$scope_label;?></span>
+                        <span style="font-size:11px; font-weight:800; color:#52e591;">+<?=(int)$ms_item['reward_wc'];?> WC</span>
+                    </div>
+                    <strong style="color:#fff; font-size:13px; display:block; margin:4px 0;"><i class="fa <?=$ms_item['icon'];?> text-gold"></i> <?=$ms_item['title'];?></strong>
+                    <div style="font-size:11.5px; color:#94a3b8; margin-bottom:10px;"><?=$ms_item['desc'];?> (+<?=(int)$ms_item['reward_gp'];?> GP)</div>
+                </div>
+                <div>
+                    <?php if ($ms_claimed): ?>
+                        <span class="btn btn-xs btn-block" style="background:rgba(82,229,145,0.14); color:#52e591; border:1px solid rgba(82,229,145,0.35); font-weight:800; cursor:default;">✓ RESGATADA</span>
+                    <?php elseif ($ms_ready): ?>
+                        <form method="post" style="margin:0;">
+                            <input type="hidden" name="panel_action" value="claim_mission">
+                            <input type="hidden" name="mission_key" value="<?=$ms_key;?>">
+                            <button type="submit" class="btn btn-cta-gold btn-xs btn-block" style="border:none; font-weight:800; padding:6px;">
+                                <i class="fa fa-check"></i> RESGATAR MISSÃO
+                            </button>
+                        </form>
+                    <?php else: ?>
+                        <button type="button" disabled class="btn btn-xs btn-block" style="background:rgba(255,255,255,0.05); color:#64748b; border:1px solid rgba(255,255,255,0.08); font-weight:700;">
+                            PENDENTE
+                        </button>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+        <?php endforeach; ?>
+    </div>
+
     <!-- GRADE DE MARCOS / CONQUISTAS DA CONTA -->
     <div style="font-size:13px; font-weight:800; color:#ffd700; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:12px;">
-        <i class="fa fa-trophy"></i> MARCOS DA CONTA (ATÉ +10.650 WCOINS GRÁTIS • SEU MÁX: LV <?=$max_char_level_acc;?> | <?=$total_resets_acc;?> RESETS TOTAIS)
+        <i class="fa fa-trophy"></i> MARCOS DA CONTA (ATÉ +<?=number_format($total_milestones_wc, 0, ',', '.');?> WCOINS GRÁTIS • SEU MÁX: LV <?=$max_char_level_acc;?> | <?=$total_resets_acc;?> RESETS TOTAIS)
     </div>
     <div class="row">
         <?php foreach ($f2p_milestones as $m_key => $m_item):
@@ -561,9 +682,14 @@ $f2p_milestones = dravaryn_get_milestones();
 </div>
 
 <!-- CHARACTERS LISTING -->
-<div class="section-vanguard-header" style="margin-bottom:20px;">
+<div class="section-vanguard-header" style="margin-bottom:14px;">
     <h3><i class="fa fa-users text-gold"></i> MEUS PERSONAGENS (<?=count($characters);?>)</h3>
     <p style="color:#94a3b8; font-size:13px; margin:0;">Selecione uma ação rápida para resetar, distribuir pontos, limpar PK ou mover para zona segura.</p>
+</div>
+<div class="alert alert-info" style="background:rgba(15,23,42,0.85); border:1px solid rgba(212,175,55,0.35); color:#cbd5e1; font-size:12.5px; margin-bottom:20px;">
+    <i class="fa fa-info-circle text-gold"></i>
+    <strong>Regra Oficial de Reset:</strong> Nível <strong>400</strong> → volta ao Nível <strong>10</strong> em Lorencia • Atributos zerados para redistribuir • <strong>1.500 × nº de resets</strong> pontos (ex.: 1º reset = 1.500 pts) • Magias e habilidades mantidas!
+    <a href="site.php?p=guia" style="color:#ffd700;font-weight:700;margin-left:6px;text-decoration:underline;">Ver Guia Completo &amp; Drops →</a>
 </div>
 
 <?php if (empty($characters)): ?>

@@ -118,7 +118,7 @@ $is_admin_session = (isset($_SESSION['is_super_admin']) && $_SESSION['is_super_a
 
 // Subpage router (NO IFRAMES!)
 $page = isset($_GET['p']) ? strtolower(trim($_GET['p'])) : 'home';
-$allowed_pages = ['home', 'painel', 'loja', 'shop', 'apoiar', 'doar', 'cadastro', 'download', 'info', 'ranking', 'comandos', 'contato', 'suporte', 'dicas', 'eventos', 'guilds', 'mudar_senha', 'admin', 'voz'];
+$allowed_pages = ['home', 'painel', 'loja', 'shop', 'apoiar', 'doar', 'cadastro', 'download', 'info', 'ranking', 'comandos', 'contato', 'suporte', 'dicas', 'eventos', 'guilds', 'mudar_senha', 'admin', 'voz', 'guia', 'mercado'];
 if (!in_array($page, $allowed_pages)) {
     $page = 'home';
 }
@@ -141,6 +141,8 @@ $subpage_meta = [
     'eventos'     => ['short' => 'Eventos', 'title' => 'HORÁRIOS DOS <span>EVENTOS</span>', 'desc' => 'Cronograma completo dos eventos automáticos, chefes lendários e Castle Siege.'],
     'guilds'      => ['short' => 'Guildas', 'title' => 'GUILDAS & <span>ALIANÇAS</span>', 'desc' => 'As guildas mais poderosas e temidas do continente de Dravaryn.'],
     'voz'         => ['short' => 'Chat de Voz', 'title' => 'CHAT DE <span>VOZ OFICIAL</span>', 'desc' => 'Converse em tempo real na Sala Geral, Sala da sua Guilda ou Salas Privadas com amigos (P2P sem lag).'],
+    'guia'        => ['short' => 'Guia & Drops', 'title' => 'GUIA &amp; <span>BANCO DE DADOS</span>', 'desc' => 'Magias, NPCs, drops reais, itens de quest, mapas recomendados e regras completas de reset.'],
+    'mercado'     => ['short' => 'Mercado', 'title' => 'MERCADO DA <span>COMUNIDADE</span>', 'desc' => 'Compre, venda e troque itens com outros jogadores mesmo quando estiver offline.'],
 ];
 
 $page_meta = isset($subpage_meta[$page]) ? $subpage_meta[$page] : [
@@ -337,19 +339,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
           </a>
         </li>
 
-        <li class="dropdown <?=(in_array($page, ['info', 'ranking', 'comandos', 'dicas', 'eventos', 'guilds', 'contato', 'suporte']))?'active':'';?>">
+        <li class="dropdown <?=(in_array($page, ['info', 'ranking', 'comandos', 'dicas', 'eventos', 'guilds', 'contato', 'suporte', 'guia', 'mercado']))?'active':'';?>">
           <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
             O JOGO <span class="caret"></span>
           </a>
           <ul class="dropdown-menu">
+            <li><a href="site.php?p=guia"><i class="fa fa-book text-gold"></i> Guia &amp; Drops (DB)</a></li>
+            <li><a href="site.php?p=mercado"><i class="fa fa-handshake-o text-gold"></i> Mercado (Offline)</a></li>
             <li><a href="site.php?p=ranking"><i class="fa fa-trophy text-gold"></i> Rankings Oficiais</a></li>
             <li><a href="site.php?p=info"><i class="fa fa-info-circle text-gold"></i> Informações do Servidor</a></li>
             <li><a href="site.php?p=comandos"><i class="fa fa-terminal text-gold"></i> Comandos In-Game</a></li>
             <li><a href="site.php?p=eventos"><i class="fa fa-clock-o text-gold"></i> Horários dos Eventos</a></li>
-            <li><a href="site.php?p=guilds"><i class="fa fa-shield text-gold"></i> Guildas & Alianças</a></li>
+            <li><a href="site.php?p=guilds"><i class="fa fa-shield text-gold"></i> Guildas &amp; Alianças</a></li>
             <li><a href="site.php?p=dicas"><i class="fa fa-lightbulb-o text-gold"></i> Dicas para Iniciantes</a></li>
             <li role="separator" class="divider"></li>
-            <li><a href="site.php?p=contato"><i class="fa fa-life-ring text-gold"></i> Suporte & Atendimento</a></li>
+            <li><a href="site.php?p=contato"><i class="fa fa-life-ring text-gold"></i> Suporte &amp; Atendimento</a></li>
           </ul>
         </li>
 
@@ -689,9 +693,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
             <div class="col-md-3 col-sm-6" style="margin-bottom:12px;">
               <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(244,63,94,0.4); border-radius:10px; padding:16px; text-align:center; height:100%;">
                 <div style="font-size:22px; color:#fb7185; margin-bottom:6px;"><i class="fa fa-star"></i></div>
-                <div style="font-size:19px; font-weight:800; color:#fb7185;">+10.650 WC</div>
-                <div style="font-size:13px; font-weight:700; color:#fff; margin-top:4px;">Conquistas da Conta</div>
-                <div style="font-size:12px; color:#94a3b8; margin-top:4px;">Complete metas de level e resets para desbloquear recompensas extras.</div>
+                <div style="font-size:19px; font-weight:800; color:#fb7185;">+11.200 WC</div>
+                <div style="font-size:13px; font-weight:700; color:#fff; margin-top:4px;">Marcos &amp; Missões</div>
+                <div style="font-size:12px; color:#94a3b8; margin-top:4px;">Lv 100, 150, 200, 250, 400, 1º Reset e missões diárias/semanais!</div>
               </div>
             </div>
           </div>
@@ -1020,6 +1024,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
         <?php include("voz_app.php"); ?>
       </section>
 
+    <?php elseif ($page == 'guia'): ?>
+
+      <!-- GUIA & BANCO DE DADOS -->
+      <?php include("guia.php"); ?>
+
+    <?php elseif ($page == 'mercado'): ?>
+
+      <!-- MERCADO DA COMUNIDADE -->
+      <?php include("mercado.php"); ?>
+
     <?php elseif ($page == 'info'): ?>
 
       <!-- INFORMAÇÕES NATIVAS -->
@@ -1027,32 +1041,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
         <div class="subpage-glass-box">
           <div class="section-vanguard-header">
             <h3><i class="fa fa-info-circle text-gold"></i> INFORMAÇÕES <span>DO SERVIDOR</span></h3>
-            <p>Configurações técnicas oficiais do MU Dravaryn Season 6 Episode 3</p>
+            <p>Configurações técnicas oficiais do MU Dravaryn Season 6 Episode 3 (sincronizadas com o OpenMU)</p>
           </div>
 
           <div class="row" style="margin-top:25px;">
             <div class="col-md-6">
               <table class="table" style="color:#cbd5e1;font-size:14px;">
                 <tr><th class="text-gold">Versão:</th><td>Season 6 Episode 3 Clássico</td></tr>
-                <tr><th class="text-gold">Experiência Geral:</th><td>50x (Dinâmica)</td></tr>
+                <tr><th class="text-gold">Experiência Geral:</th><td>50x</td></tr>
                 <tr><th class="text-gold">Experiência Master:</th><td>30x</td></tr>
-                <tr><th class="text-gold">Drop Rate:</th><td>20% Valorizado</td></tr>
+                <tr><th class="text-gold">Drop Geral / Jóias:</th><td>40% Comum · 0,5% Jóias · 0,1% Exc</td></tr>
+                <tr><th class="text-gold">Drop Quest / Magias:</th><td>2,5% Quest 2ª classe · 1,5% Magias Lv 45–85</td></tr>
+                <tr><th class="text-gold">Poções (Stack):</th><td><strong>Até 255 unidades</strong> por slot (HP/MP/SD/Complex)</td></tr>
+                <tr><th class="text-gold">Buff da Elfa (NPC):</th><td><strong>Até Nível 400</strong> (duração de 60 minutos)</td></tr>
                 <tr><th class="text-gold">Bug Bless:</th><td><span class="text-danger">OFF (100% Desativado)</span></td></tr>
-                <tr><th class="text-gold">Level Máximo:</th><td>400 + 400 Master Level</td></tr>
+                <tr><th class="text-gold">Level Máximo:</th><td>400 + 200 Master Level</td></tr>
                 <tr><th class="text-gold">Pontos por Nível:</th><td>DK/DW/ELF/SUM = 5 | MG/DL/RF = 7</td></tr>
               </table>
             </div>
 
             <div class="col-md-6">
               <table class="table" style="color:#cbd5e1;font-size:14px;">
-                <tr><th class="text-gold">Reset:</th><td>Pontuativo (Mantém status ajustados)</td></tr>
-                <tr><th class="text-gold">Spots:</th><td>1.399 Spots espalhados em todos os mapas</td></tr>
-                <tr><th class="text-gold">Jóias na Chaos Machine:</th><td>+10 = 70% | +11 = 65% | +12 a +15 = 55%</td></tr>
-                <tr><th class="text-gold">Castle Siege:</th><td>Todos os Domingos às 20h00</td></tr>
-                <tr><th class="text-gold">Blood Castle:</th><td>A cada 2 horas com recompensas</td></tr>
-                <tr><th class="text-gold">Chaos Castle:</th><td>A cada 4 horas com itens Ancient</td></tr>
+                <tr><th class="text-gold">Level de Reset:</th><td><strong>Nível 400</strong> (retorna ao Nível 10 em Lorencia)</td></tr>
+                <tr><th class="text-gold">Pontos por Reset:</th><td><strong>1.500 × nº de resets</strong> (substitui pontos)</td></tr>
+                <tr><th class="text-gold">Atributos / Magias:</th><td>Atributos zerados · <strong>Magias mantidas!</strong></td></tr>
+                <tr><th class="text-gold">Limite / Master Reset:</th><td>Sem limite de resets · Master Reset em breve</td></tr>
+                <tr><th class="text-gold">Custo do Reset:</th><td>Progressivo simbólico em Zen (por nº de resets)</td></tr>
+                <tr><th class="text-gold">Spots Intermediários:</th><td>Lost Tower, Atlans, Aida e Tarkan reforçados (respawn ≤ 10s)</td></tr>
+                <tr><th class="text-gold">Magias nos NPCs:</th><td>Evil Spirit, Twisting Slash, Penetration, Death Stab e mais</td></tr>
+                <tr><th class="text-gold">Eventos Automáticos:</th><td>BC / DS / CC / Invasões a cada 4h · Happy Hour +50% EXP</td></tr>
               </table>
             </div>
+          </div>
+          <div style="text-align:center;margin-top:20px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+            <a href="site.php?p=guia" class="btn btn-cta-gold" style="padding:10px 22px;font-size:13px;"><i class="fa fa-book"></i> ABRIR GUIA COMPLETO DE DROPS &amp; MAGIAS</a>
+            <a href="site.php?p=mercado" class="btn btn-nav-login" style="padding:10px 22px;font-size:13px;"><i class="fa fa-handshake-o"></i> IR AO MERCADO DA COMUNIDADE</a>
           </div>
         </div>
       </section>
@@ -1108,11 +1131,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_register'])) {
         if ($rank_type === 'level') {
             $order_by = '"cLevel" DESC, "ResetCount" DESC';
         } elseif ($rank_type === 'mresets') {
-            $order_by = '"MasterResets" DESC, "ResetCount" DESC, "cLevel" DESC';
+            $order_by = '"ResetCount" DESC, "cLevel" DESC';
         }
 
         $where_sql = !empty($where_clauses) ? 'WHERE ' . implode(' AND ', $where_clauses) : '';
-        $full_rank_query = "SELECT \"Name\", \"cLevel\", \"ResetCount\", \"Class\", COALESCE(\"MasterResets\", 0) as mresets FROM public.character $where_sql ORDER BY $order_by LIMIT 50";
+        $full_rank_query = "SELECT \"Name\", \"cLevel\", \"ResetCount\", \"Class\", 0 as mresets FROM public.character $where_sql ORDER BY $order_by LIMIT 50";
         $rank_exec = @mssql_query($full_rank_query);
         $rank_list = [];
         if ($rank_exec) {
